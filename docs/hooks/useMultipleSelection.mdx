@@ -17,6 +17,8 @@ with a [combobox](/use-combobox#multiple-selection-with-tag-group) or
 
 ## Quickstart
 
+[Open the quickstart example in CodeSandbox][code-sandbox-quickstart].
+
 ```jsx
 import React from 'react'
 import {useMultipleSelection} from 'downshift'
@@ -63,13 +65,10 @@ is completely up to the developer, as the selected items can be created using
 _span_ elements or custom Components from UI libraries, within an _inline-block_
 or _flex_ display.
 
-In the example below, each item has an _X_ icon attached to it, with a
-_removeSelectedItem_ callback in the _onClick_ handler. Items are added using
-the _setSelectedItems_ function inside the _onStateChange_ handler of
-_useCombobox_, and _selectedItems_ are passed to _useMultipleSelection_ as a
-control prop. _selectedItem_ of _useCombobox_ is also controlled and being
-passed a _null_ value since _useMultipleSelection_ will handle the items
-selection in this case.
+Each selected book has a remove button. The combobox controls its query and
+passes each choice to `addSelectedItem`. The selected items belong to
+`useMultipleSelection`, so the combobox's `selectedItem` stays `null`.
+Moving focus to a selected book closes the menu without adding a book.
 
 [CodeSandbox for combobox usage example][code-sandbox-combobox-usage].
 
@@ -107,31 +106,14 @@ function MultipleComboBoxExample() {
 
   function MultipleComboBox() {
     const [inputValue, setInputValue] = React.useState('')
-    const [selectedItems, setSelectedItems] =
-      React.useState(initialSelectedItems)
-    const items = React.useMemo(
-      () => getFilteredBooks(selectedItems, inputValue),
-      [selectedItems, inputValue],
-    )
-    const {getSelectedItemProps, getDropdownProps, removeSelectedItem} =
-      useMultipleSelection({
-        selectedItems,
-        onStateChange({selectedItems: newSelectedItems, type}) {
-          switch (type) {
-            case useMultipleSelection.stateChangeTypes
-              .SelectedItemKeyDownBackspace:
-            case useMultipleSelection.stateChangeTypes
-              .SelectedItemKeyDownDelete:
-            case useMultipleSelection.stateChangeTypes.DropdownKeyDownBackspace:
-            case useMultipleSelection.stateChangeTypes
-              .FunctionRemoveSelectedItem:
-              setSelectedItems(newSelectedItems)
-              break
-            default:
-              break
-          }
-        },
-      })
+    const {
+      selectedItems,
+      getSelectedItemProps,
+      getDropdownProps,
+      addSelectedItem,
+      removeSelectedItem,
+    } = useMultipleSelection({initialSelectedItems})
+    const items = getFilteredBooks(selectedItems, inputValue)
     const {
       isOpen,
       getToggleButtonProps,
@@ -140,52 +122,35 @@ function MultipleComboBoxExample() {
       getInputProps,
       highlightedIndex,
       getItemProps,
-      selectedItem,
     } = useCombobox({
       items,
       itemToString(item) {
         return item ? item.title : ''
       },
-      defaultHighlightedIndex: 0, // after selection, highlight the first item.
       selectedItem: null,
       inputValue,
-      stateReducer(state, actionAndChanges) {
-        const {changes, type} = actionAndChanges
-
-        switch (type) {
-          case useCombobox.stateChangeTypes.InputKeyDownEnter:
-          case useCombobox.stateChangeTypes.ItemClick:
-            return {
-              ...changes,
-              isOpen: true, // keep the menu open after selection.
-              highlightedIndex: 0, // with the first option highlighted.
-            }
-          default:
-            return changes
-        }
+      onSelectedItemChange({selectedItem}) {
+        if (selectedItem) addSelectedItem(selectedItem)
       },
-      onStateChange({
-        inputValue: newInputValue,
-        type,
-        selectedItem: newSelectedItem,
-      }) {
-        switch (type) {
-          case useCombobox.stateChangeTypes.InputKeyDownEnter:
-          case useCombobox.stateChangeTypes.ItemClick:
-          case useCombobox.stateChangeTypes.InputBlur:
-            if (newSelectedItem) {
-              setSelectedItems([...selectedItems, newSelectedItem])
-              setInputValue('')
-            }
-            break
-
-          case useCombobox.stateChangeTypes.InputChange:
-            setInputValue(newInputValue)
-
-            break
-          default:
-            break
+      onInputValueChange: ({inputValue}) => setInputValue(inputValue),
+      stateReducer(state, {changes, type}) {
+        if (type === useCombobox.stateChangeTypes.InputBlur) {
+          return {
+            ...changes,
+            selectedItem: state.selectedItem,
+            inputValue: state.inputValue,
+          }
         }
+        if (changes.selectedItem) {
+          const hasMoreBooks = selectedItems.length + 1 < books.length
+          return {
+            ...changes,
+            inputValue: '',
+            isOpen: hasMoreBooks,
+            highlightedIndex: hasMoreBooks ? 0 : -1,
+          }
+        }
+        return changes
       },
     })
 
@@ -203,14 +168,17 @@ function MultipleComboBoxExample() {
               return (
                 <span
                   className="bg-gray-100 dark:bg-zinc-800 rounded-md px-1 focus:bg-red-400"
-                  key={`selected-item-${index}`}
+                  key={selectedItemForRender.id}
                   {...getSelectedItemProps({
                     selectedItem: selectedItemForRender,
                     index,
                   })}
                 >
                   {selectedItemForRender.title}
-                  <span
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    aria-label={`Remove ${selectedItemForRender.title}`}
                     className="px-1 cursor-pointer"
                     onClick={e => {
                       e.stopPropagation()
@@ -218,7 +186,7 @@ function MultipleComboBoxExample() {
                     }}
                   >
                     &#10005;
-                  </span>
+                  </button>
                 </span>
               )
             })}
@@ -240,9 +208,8 @@ function MultipleComboBoxExample() {
           </div>
         </div>
         <ul
-          className={`absolute w-inherit bg-white dark:bg-zinc-900 mt-1 shadow-md max-h-80 overscroll-y-contain overflow-y-scroll p-0 z-10 ${
-            !(isOpen && items.length) && 'hidden'
-          }`}
+          className="absolute w-inherit bg-white dark:bg-zinc-900 shadow-md max-h-80 overscroll-y-contain overflow-y-scroll p-0 z-10"
+          hidden={!isOpen}
           {...getMenuProps()}
         >
           {isOpen &&
@@ -251,11 +218,9 @@ function MultipleComboBoxExample() {
                 className={cx(
                   highlightedIndex === index &&
                     'bg-blue-300 !text-black dark:bg-sky-700 dark:!text-white',
-                  selectedItem === item &&
-                    'font-bold !text-black dark:!text-white',
                   'py-2 px-3 shadow-sm flex flex-col text-zinc-900 dark:text-zinc-100',
                 )}
-                key={`${item.value}${index}`}
+                key={item.id}
                 {...getItemProps({item, index})}
               >
                 <span>{item.title}</span>
@@ -299,11 +264,6 @@ function MultipleSelectExample() {
     {id: 'book-9', author: 'Lev Tolstoy', title: 'Anna Karenina'},
     {id: 'book-10', author: 'Fyodor Dostoevsky', title: 'Crime and Punishment'},
   ]
-  function getBooksFilter(selectedItems) {
-    return function booksFilter(book) {
-      return selectedItems.indexOf(book) < 0
-    }
-  }
 
   function MultipleSelect() {
     const {
@@ -313,10 +273,9 @@ function MultipleSelectExample() {
       removeSelectedItem,
       selectedItems,
     } = useMultipleSelection({initialSelectedItems: [books[0], books[1]]})
-    const items = books.filter(getBooksFilter(selectedItems))
+    const items = books.filter(book => !selectedItems.includes(book))
     const {
       isOpen,
-      selectedItem,
       getToggleButtonProps,
       getLabelProps,
       getMenuProps,
@@ -324,35 +283,24 @@ function MultipleSelectExample() {
       getItemProps,
     } = useSelect({
       selectedItem: null,
-      defaultHighlightedIndex: 0, // after selection, highlight the first item.
       items,
-      stateReducer: (state, actionAndChanges) => {
-        const {changes, type} = actionAndChanges
-        switch (type) {
-          case useSelect.stateChangeTypes.ToggleButtonKeyDownEnter:
-          case useSelect.stateChangeTypes.ToggleButtonKeyDownSpaceButton:
-          case useSelect.stateChangeTypes.ItemClick:
-            return {
-              ...changes,
-              isOpen: true, // keep the menu open after selection.
-              highlightedIndex: 0, // with the first option highlighted.
-            }
+      onSelectedItemChange({selectedItem}) {
+        if (selectedItem) addSelectedItem(selectedItem)
+      },
+      itemToString: book => (book ? book.title : ''),
+      stateReducer(state, {changes, type}) {
+        if (type === useSelect.stateChangeTypes.ToggleButtonBlur) {
+          return {...changes, selectedItem: state.selectedItem}
+        }
+        if (changes.selectedItem) {
+          const hasMoreBooks = selectedItems.length + 1 < books.length
+          return {
+            ...changes,
+            isOpen: hasMoreBooks,
+            highlightedIndex: hasMoreBooks ? 0 : -1,
+          }
         }
         return changes
-      },
-      onStateChange: ({type, selectedItem: newSelectedItem}) => {
-        switch (type) {
-          case useSelect.stateChangeTypes.ToggleButtonKeyDownEnter:
-          case useSelect.stateChangeTypes.ToggleButtonKeyDownSpaceButton:
-          case useSelect.stateChangeTypes.ItemClick:
-          case useSelect.stateChangeTypes.ToggleButtonBlur:
-            if (newSelectedItem) {
-              addSelectedItem(newSelectedItem)
-            }
-            break
-          default:
-            break
-        }
       },
     })
 
@@ -370,14 +318,17 @@ function MultipleSelectExample() {
               return (
                 <span
                   className="bg-gray-100 dark:bg-zinc-800 rounded-md px-1 focus:bg-red-400"
-                  key={`selected-item-${index}`}
+                  key={selectedItemForRender.id}
                   {...getSelectedItemProps({
                     selectedItem: selectedItemForRender,
                     index,
                   })}
                 >
                   {selectedItemForRender.title}
-                  <span
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    aria-label={`Remove ${selectedItemForRender.title}`}
                     className="px-1 cursor-pointer"
                     onClick={e => {
                       e.stopPropagation()
@@ -385,24 +336,24 @@ function MultipleSelectExample() {
                     }}
                   >
                     &#10005;
-                  </span>
+                  </button>
                 </span>
               )
             })}
-            <div
+            <button
+              type="button"
               className="px-2 py-1 outline-2 outline-gray-400 cursor-pointer focus:bg-gray-200 dark:focus:bg-zinc-800 rounded-md"
               {...getToggleButtonProps(
                 getDropdownProps({preventKeyAction: isOpen}),
               )}
             >
               Pick some books &#8595;
-            </div>
+            </button>
           </div>
         </div>
         <ul
-          className={`absolute w-inherit bg-white dark:bg-zinc-900 mt-1 shadow-md max-h-80 overflow-scroll p-0 z-10 ${
-            !(isOpen && items.length) && 'hidden'
-          }`}
+          className="absolute w-inherit bg-white dark:bg-zinc-900 shadow-md max-h-80 overflow-scroll p-0 z-10"
+          hidden={!isOpen}
           {...getMenuProps()}
         >
           {isOpen &&
@@ -411,11 +362,9 @@ function MultipleSelectExample() {
                 className={cx(
                   highlightedIndex === index &&
                     'bg-blue-300 !text-black dark:bg-sky-700 dark:!text-white',
-                  selectedItem === item &&
-                    'font-bold !text-black dark:!text-white',
                   'py-2 px-3 shadow-sm flex flex-col text-zinc-900 dark:text-zinc-100',
                 )}
-                key={`${item.value}${index}`}
+                key={item.id}
                 {...getItemProps({item, index})}
               >
                 <span>{item.title}</span>
@@ -474,12 +423,14 @@ To see more cool stuff you can build with _useMultipleSelection_, explore the
 [use-multiple-selection-github]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/useMultipleSelection
 [code-sandbox-combobox-usage]:
-  https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fhooks%2FuseMultipleSelection%2Fcombobox.js&moduleview=1
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseMultipleSelection%2Fcombobox.js&moduleview=1
 [code-sandbox-select-usage]:
-  https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fhooks%2FuseMultipleSelection%2Fselect.js&moduleview=1
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseMultipleSelection%2Fselect.js&moduleview=1
 [examples-code-sandbox]:
-  https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Findex.js%3A25%2C12&moduleview=1
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Findex.js&moduleview=1
 [migration-guide-v8]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V8.md
 [migration-guide-v9]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V9.md
+[code-sandbox-quickstart]:
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseMultipleSelection%2Fquickstart.js&moduleview=1

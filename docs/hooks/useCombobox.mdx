@@ -5,6 +5,7 @@ slug: /use-combobox
 ---
 
 import {ThemedSnack} from '@site/src/components/ThemedSnack'
+import {MaterialUITheme} from '@site/src/components/MaterialUITheme'
 
 # useCombobox
 
@@ -12,6 +13,8 @@ import {ThemedSnack} from '@site/src/components/ThemedSnack'
 keyboard or pointer.
 
 ## Quickstart
+
+[Open the quickstart example in CodeSandbox][code-sandbox-quickstart].
 
 ```jsx
 import React from 'react'
@@ -79,16 +82,13 @@ function ComboBoxExample() {
     {id: 'book-9', author: 'Lev Tolstoy', title: 'Anna Karenina'},
     {id: 'book-10', author: 'Fyodor Dostoevsky', title: 'Crime and Punishment'},
   ]
-  function getBooksFilter(inputValue) {
-    const lowerCasedInputValue = inputValue.toLowerCase()
-
-    return function booksFilter(book) {
-      return (
-        !inputValue ||
-        book.title.toLowerCase().includes(lowerCasedInputValue) ||
-        book.author.toLowerCase().includes(lowerCasedInputValue)
-      )
-    }
+  function filterBooks(inputValue) {
+    const query = inputValue.toLowerCase()
+    return books.filter(
+      book =>
+        book.title.toLowerCase().includes(query) ||
+        book.author.toLowerCase().includes(query),
+    )
   }
 
   function ComboBox() {
@@ -104,7 +104,7 @@ function ComboBoxExample() {
       selectedItem,
     } = useCombobox({
       onInputValueChange({inputValue}) {
-        setItems(books.filter(getBooksFilter(inputValue)))
+        setItems(filterBooks(inputValue))
       },
       items,
       itemToString(item) {
@@ -135,9 +135,8 @@ function ComboBoxExample() {
           </div>
         </div>
         <ul
-          className={`absolute w-72 bg-white dark:bg-zinc-900 mt-1 shadow-md max-h-80 overflow-scroll p-0 z-10 ${
-            !(isOpen && items.length) && 'hidden'
-          }`}
+          className="absolute w-72 bg-white dark:bg-zinc-900 shadow-md max-h-80 overflow-scroll p-0 z-10"
+          hidden={!isOpen}
           {...getMenuProps()}
         >
           {isOpen &&
@@ -202,6 +201,8 @@ Each search returns fresh book objects. `itemToKey` gives Downshift a stable ID
 for comparing books across responses, and `itemToString` supplies the title to
 display after selection.
 
+[Open the async search example in CodeSandbox][code-sandbox-async-search].
+
 ```jsx live noInline
 function searchBooks(query) {
   const books = [
@@ -265,7 +266,7 @@ function AsyncBookSearch() {
         {isOpen && loading && 'Searching…'}
         {isOpen && query && !loading && items.length === 0 && 'No books found.'}
       </p>
-      <ul {...getMenuProps()} hidden={!isOpen || !items.length}>
+      <ul {...getMenuProps()} hidden={!isOpen}>
         {isOpen &&
           items.map((book, index) => (
             <li
@@ -312,6 +313,8 @@ messages are opt-in. To announce a custom selection message, pass
 
 [CodeSandbox for MaterialUI usage example][code-sandbox-material-ui-usage].
 
+<MaterialUITheme>
+
 ```jsx live
 function ComboBoxExample() {
   const books = [
@@ -330,22 +333,18 @@ function ComboBoxExample() {
     {id: 'book-9', author: 'Lev Tolstoy', title: 'Anna Karenina'},
     {id: 'book-10', author: 'Fyodor Dostoevsky', title: 'Crime and Punishment'},
   ]
-  function getBooksFilter(inputValue) {
-    const lowerCasedInputValue = inputValue.toLowerCase()
-
-    return function booksFilter(book) {
-      return (
-        !inputValue ||
-        book.title.toLowerCase().includes(lowerCasedInputValue) ||
-        book.author.toLowerCase().includes(lowerCasedInputValue)
-      )
-    }
+  function filterBooks(inputValue) {
+    const query = inputValue.toLowerCase()
+    return books.filter(
+      book =>
+        book.title.toLowerCase().includes(query) ||
+        book.author.toLowerCase().includes(query),
+    )
   }
 
   function ComboBox() {
     const [items, setItems] = React.useState(books)
     const {
-      inputValue,
       selectedItem,
       isOpen,
       getToggleButtonProps,
@@ -357,7 +356,7 @@ function ComboBoxExample() {
     } = useCombobox({
       items,
       onInputValueChange({inputValue}) {
-        setItems(books.filter(getBooksFilter(inputValue)))
+        setItems(filterBooks(inputValue))
       },
       itemToString(item) {
         return item ? item.title : ''
@@ -373,10 +372,12 @@ function ComboBoxExample() {
           <Box className="flex shadow-sm bg-white dark:bg-zinc-900 gap-0.5">
             <Input
               placeholder="Best book ever"
+              color="secondary"
               className="w-full p-1.5"
               inputProps={getInputProps()}
             />
             <IconButton
+              aria-label="toggle menu"
               className="px-2"
               color="secondary"
               {...getToggleButtonProps()}
@@ -387,7 +388,7 @@ function ComboBoxExample() {
         </Box>
         <List
           className={cx(
-            (!isOpen || !items.length) && 'hidden',
+            !isOpen && 'hidden',
             '!absolute bg-white dark:bg-zinc-900 w-72 shadow-md max-h-80 overflow-scroll',
           )}
           {...getMenuProps()}
@@ -399,8 +400,6 @@ function ComboBoxExample() {
                   className={cx(
                     highlightedIndex === index &&
                       'bg-blue-300 !text-black dark:bg-sky-700 dark:!text-white',
-                    selectedItem === item &&
-                      'font-bold !text-black dark:!text-white',
                     'py-2 px-3 shadow-sm text-zinc-900 dark:text-zinc-100',
                   )}
                   key={item.id}
@@ -413,10 +412,10 @@ function ComboBoxExample() {
                     primary={item.title}
                     secondary={item.author}
                     primaryTypographyProps={{
-                      className: 'text-zinc-900 dark:text-zinc-100',
+                      style: {fontWeight: selectedItem === item ? 'bold' : undefined},
                     }}
                     secondaryTypographyProps={{
-                      className: 'text-zinc-600 dark:text-zinc-300',
+                      color: highlightedIndex === index ? 'inherit' : 'textSecondary',
                     }}
                   />
                 </ListItem>
@@ -430,6 +429,8 @@ function ComboBoxExample() {
 }
 ```
 
+</MaterialUITheme>
+
 ## Controlling state
 
 Controlling state is possible by receiving the state changes done by Downshift
@@ -438,8 +439,9 @@ _onStateChange_ etc.). You can then change them based on your requirements and
 pass them back to _useCombobox_ as props, such as for instance
 _highlightedIndex_ or _selectedItem_.
 
-The example below shows how to control _selectedItem_ with the help of
-_React.useState_.
+Both comboboxes share the same `selectedItem`. Choose a book in either one
+to see its title in both inputs. Open the other picker to choose another
+book, or type to filter its options.
 
 [CodeSandbox for controlling state example][code-sandbox-controlling-state].
 
@@ -461,21 +463,17 @@ function ComboBoxExample() {
     {id: 'book-9', author: 'Lev Tolstoy', title: 'Anna Karenina'},
     {id: 'book-10', author: 'Fyodor Dostoevsky', title: 'Crime and Punishment'},
   ]
-  function getBooksFilter(inputValue) {
-    const lowerCasedInputValue = inputValue.toLowerCase()
-
-    return function booksFilter(book) {
-      return (
-        !inputValue ||
-        book.title.toLowerCase().includes(lowerCasedInputValue) ||
-        book.author.toLowerCase().includes(lowerCasedInputValue)
-      )
-    }
+  function filterBooks(inputValue) {
+    const query = inputValue.toLowerCase()
+    return books.filter(
+      book =>
+        book.title.toLowerCase().includes(query) ||
+        book.author.toLowerCase().includes(query),
+    )
   }
 
-  function ComboBox() {
+  function ComboBox({label, selectedItem, onSelectedItemChange}) {
     const [items, setItems] = React.useState(books)
-    const [selectedItem, setSelectedItem] = React.useState(null)
     const {
       isOpen,
       getToggleButtonProps,
@@ -485,22 +483,25 @@ function ComboBoxExample() {
       highlightedIndex,
       getItemProps,
     } = useCombobox({
-      onInputValueChange({inputValue}) {
-        setItems(books.filter(getBooksFilter(inputValue)))
+      onStateChange({type, isOpen, inputValue}) {
+        if (type === useCombobox.stateChangeTypes.InputChange) {
+          setItems(filterBooks(inputValue))
+        } else if (isOpen === false) {
+          setItems(books)
+        }
       },
       items,
       itemToString(item) {
         return item ? item.title : ''
       },
       selectedItem,
-      onSelectedItemChange: ({selectedItem: newSelectedItem}) =>
-        setSelectedItem(newSelectedItem),
+      onSelectedItemChange,
     })
     return (
       <div>
         <div className="w-72 flex flex-col gap-1">
           <label className="w-fit" {...getLabelProps()}>
-            Choose your favorite book:
+            {label}
           </label>
           <div className="flex shadow-sm bg-white dark:bg-zinc-900 gap-0.5">
             <input
@@ -519,9 +520,8 @@ function ComboBoxExample() {
           </div>
         </div>
         <ul
-          className={`absolute w-72 bg-white dark:bg-zinc-900 mt-1 shadow-md max-h-80 overflow-scroll p-0 z-10 ${
-            !(isOpen && items.length) && 'hidden'
-          }`}
+          className="absolute w-72 bg-white dark:bg-zinc-900 shadow-md max-h-80 overflow-scroll p-0 z-10"
+          hidden={!isOpen}
           {...getMenuProps()}
         >
           {isOpen &&
@@ -544,172 +544,106 @@ function ComboBoxExample() {
               </li>
             ))}
         </ul>
-        <p className="font-semibold">
-          {selectedItem
-            ? `You have selected ${selectedItem.title} by ${selectedItem.author}.`
-            : 'Select a book!'}
-        </p>
       </div>
     )
   }
-  return <ComboBox />
+  function BookPickers() {
+    const [selectedItem, setSelectedItem] = React.useState(null)
+    function onSelectedItemChange({selectedItem}) {
+      setSelectedItem(selectedItem)
+    }
+
+    return (
+      <div className="flex flex-wrap gap-4">
+        {['First book picker', 'Second book picker'].map(label => (
+          <ComboBox
+            key={label}
+            label={label}
+            selectedItem={selectedItem}
+            onSelectedItemChange={onSelectedItemChange}
+          />
+        ))}
+      </div>
+    )
+  }
+
+  return <BookPickers />
 }
 ```
 
 ## State Reducer
 
-For an even more granular control of the state changing process, you can add
-your own reducer on top of the default one. When **stateReducer** is called it
-will receive the previous **state** and the **actionAndChanges** object.
-_actionAndChanges_ contains the change _type_, which explains why the state is
-being changed. It also contains the _changes_ proposed by _Downshift_ that
-should occur as a consequence of that change type. You are supposed to return
-the new state according to your needs.
+### Cancel an edit with Escape
 
-In the example below, let's say we want to show input characters uppercased all
-the time. In _stateReducer_ we wait for the
-_useCombobox.stateChangeTypes.InputChange_ event, get the proposed _inputValue_
-from the default reducer, uppercase the value, and return the new value along
-with the rest of the changes. We will also uppercase the _inputValue_ also when
-a selection is performed, since on item selection the _inputValue_ is changed
-based on the string version of the selected item.
+Type `war`, then press Arrow Down and Enter to select *War and Peace*. Replace
+the input text with `idi` and press Escape. The menu closes and the input
+shows *War and Peace* again.
 
-In all other state change types, we return _Downshift_ default changes.
+On Escape, Downshift already closes the open menu and clears the highlight.
+The `stateReducer` keeps those `changes` and restores `inputValue` from
+`state.selectedItem`. If you haven't selected a book yet, it clears the input.
 
-[CodeSandbox for state reducer example][code-sandbox-state-reducer].
+[Open the state reducer example in CodeSandbox][code-sandbox-state-reducer].
 
-```jsx live
-function ComboBoxExample() {
-  const books = [
-    {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
-    {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
-    {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
-    {id: 'book-4', author: 'Oscar Wilde', title: 'A Picture of Dorian Gray'},
-    {id: 'book-5', author: 'George Orwell', title: '1984'},
-    {id: 'book-6', author: 'Jane Austen', title: 'Pride and Prejudice'},
-    {id: 'book-7', author: 'Marcus Aurelius', title: 'Meditations'},
-    {
-      id: 'book-8',
-      author: 'Fyodor Dostoevsky',
-      title: 'The Brothers Karamazov',
-    },
-    {id: 'book-9', author: 'Lev Tolstoy', title: 'Anna Karenina'},
-    {id: 'book-10', author: 'Fyodor Dostoevsky', title: 'Crime and Punishment'},
-  ]
-  function getBooksFilter(inputValue) {
-    const lowerCasedInputValue = inputValue.toLowerCase()
+```jsx live noInline
+const books = ['To Kill a Mockingbird', 'War and Peace', 'The Idiot']
 
-    return function booksFilter(book) {
-      return (
-        !inputValue ||
-        book.title.toLowerCase().includes(lowerCasedInputValue) ||
-        book.author.toLowerCase().includes(lowerCasedInputValue)
-      )
-    }
-  }
-
-  function ComboBox() {
-    const [items, setItems] = React.useState(books)
-    const stateReducer = React.useCallback((state, actionAndChanges) => {
-      const {type, changes} = actionAndChanges
-      // returning an uppercased version of the item string.
-      switch (type) {
-        case useCombobox.stateChangeTypes.InputChange:
-          return {
-            // return normal changes.
-            ...changes,
-            // but taking the change from default reducer and uppercasing it.
-            inputValue: changes.inputValue.toUpperCase(),
-          }
-        // also on selection.
-        case useCombobox.stateChangeTypes.ItemClick:
-        case useCombobox.stateChangeTypes.InputKeyDownEnter:
-        case useCombobox.stateChangeTypes.InputBlur:
-          return {
-            ...changes,
-            // if we had an item selected.
-            ...(changes.selectedItem && {
-              // we will show it uppercased.
-              inputValue: changes.inputValue.toUpperCase(),
-            }),
-          }
-        default:
-          return changes // otherwise business as usual.
+function BookCombobox() {
+  const [items, setItems] = React.useState(books)
+  const {
+    isOpen,
+    highlightedIndex,
+    getLabelProps,
+    getInputProps,
+    getMenuProps,
+    getItemProps,
+  } = useCombobox({
+    items,
+    stateReducer(state, {type, changes}) {
+      if (
+        state.isOpen &&
+        type === useCombobox.stateChangeTypes.InputKeyDownEscape
+      ) {
+        return {...changes, inputValue: state.selectedItem || ''}
       }
-    }, [])
+      return changes
+    },
+    onInputValueChange({inputValue}) {
+      const query = inputValue.toLowerCase()
+      setItems(books.filter(book => book.toLowerCase().includes(query)))
+    },
+  })
 
-    const {
-      isOpen,
-      getToggleButtonProps,
-      getLabelProps,
-      getMenuProps,
-      getInputProps,
-      highlightedIndex,
-      getItemProps,
-      selectedItem,
-    } = useCombobox({
-      onInputValueChange({inputValue}) {
-        setItems(books.filter(getBooksFilter(inputValue)))
-      },
-      items,
-      itemToString(item) {
-        return item ? item.title : ''
-      },
-      stateReducer,
-    })
-    return (
-      <div>
-        <div className="w-72 flex flex-col gap-1">
-          <label className="w-fit" {...getLabelProps()}>
-            Choose your favorite book:
-          </label>
-          <div className="flex shadow-sm bg-white dark:bg-zinc-900 gap-0.5">
-            <input
-              placeholder="Best book ever"
-              className="w-full p-1.5"
-              {...getInputProps()}
-            />
-            <button
-              aria-label="toggle menu"
-              className="px-2"
-              type="button"
-              {...getToggleButtonProps()}
+  return (
+    <div className="w-72">
+      <label className="block" {...getLabelProps()}>
+        Search books
+      </label>
+      <input
+        className="w-full border rounded p-1 text-left"
+        {...getInputProps()}
+      />
+      <ul
+        className="absolute w-72 bg-white dark:bg-zinc-900 shadow-md p-0 z-10"
+        {...getMenuProps()}
+        hidden={!isOpen}
+      >
+        {isOpen &&
+          items.map((item, index) => (
+            <li
+              key={item}
+              className={highlightedIndex === index ? 'underline' : ''}
+              {...getItemProps({item, index})}
             >
-              {isOpen ? <>&#8593;</> : <>&#8595;</>}
-            </button>
-          </div>
-        </div>
-        <ul
-          className={`absolute w-72 bg-white dark:bg-zinc-900 mt-1 shadow-md max-h-80 overflow-scroll p-0 z-10 ${
-            !(isOpen && items.length) && 'hidden'
-          }`}
-          {...getMenuProps()}
-        >
-          {isOpen &&
-            items.map((item, index) => (
-              <li
-                className={cx(
-                  highlightedIndex === index &&
-                    'bg-blue-300 !text-black dark:bg-sky-700 dark:!text-white',
-                  selectedItem === item &&
-                    'font-bold !text-black dark:!text-white',
-                  'py-2 px-3 shadow-sm flex flex-col text-zinc-900 dark:text-zinc-100',
-                )}
-                key={item.id}
-                {...getItemProps({item, index})}
-              >
-                <span>{item.title}</span>
-                <span className="text-sm text-zinc-600 dark:text-zinc-300">
-                  {item.author}
-                </span>
-              </li>
-            ))}
-        </ul>
-      </div>
-    )
-  }
-  return <ComboBox />
+              {item}
+            </li>
+          ))}
+      </ul>
+    </div>
+  )
 }
+
+render(<BookCombobox />)
 ```
 
 ### Outside dismissal
@@ -745,7 +679,8 @@ to provide that _window_ object to the hook as well. Internally, we rely on the
 _window_ for DOM related logic and working with the wrong object will make the
 hook behave unexpectedly. For example, when using **react-frame-component** to
 produce an _iframe_ container, we should pass its _window_ object to the hook
-like shown below.
+as shown below. The playground’s `FrameStyles` component loads the docs
+stylesheet into the iframe and applies the current color theme.
 
 [CodeSandbox for custom window example][code-sandbox-custom-window].
 
@@ -767,16 +702,13 @@ function ComboBoxExample() {
     {id: 'book-9', author: 'Lev Tolstoy', title: 'Anna Karenina'},
     {id: 'book-10', author: 'Fyodor Dostoevsky', title: 'Crime and Punishment'},
   ]
-  function getBooksFilter(inputValue) {
-    const lowerCasedInputValue = inputValue.toLowerCase()
-
-    return function booksFilter(book) {
-      return (
-        !inputValue ||
-        book.title.toLowerCase().includes(lowerCasedInputValue) ||
-        book.author.toLowerCase().includes(lowerCasedInputValue)
-      )
-    }
+  function filterBooks(inputValue) {
+    const query = inputValue.toLowerCase()
+    return books.filter(
+      book =>
+        book.title.toLowerCase().includes(query) ||
+        book.author.toLowerCase().includes(query),
+    )
   }
 
   function ComboBox() {
@@ -793,7 +725,7 @@ function ComboBoxExample() {
       selectedItem,
     } = useCombobox({
       onInputValueChange({inputValue}) {
-        setItems(books.filter(getBooksFilter(inputValue)))
+        setItems(filterBooks(inputValue))
       },
       items,
       itemToString(item) {
@@ -824,9 +756,8 @@ function ComboBoxExample() {
           </div>
         </div>
         <ul
-          className={`absolute w-72 bg-white dark:bg-zinc-900 mt-1 shadow-md max-h-80 overflow-scroll p-0 z-10 ${
-            !(isOpen && items.length) && 'hidden'
-          }`}
+          className="absolute w-72 bg-white dark:bg-zinc-900 shadow-md max-h-80 overflow-scroll p-0 z-10"
+          hidden={!isOpen}
           {...getMenuProps()}
         >
           {isOpen &&
@@ -854,8 +785,8 @@ function ComboBoxExample() {
   }
 
   return (
-    <Frame className="h-60 w-full">
-      <link href="/styles.css" rel="stylesheet" />
+    <Frame title="Book combobox" className="h-60 w-full">
+      <FrameStyles />
       <ComboBox />
     </Frame>
   )
@@ -868,12 +799,10 @@ Select any number of books from the list. To display selected items as removable
 tags, see the
 [useTagGroup example](#multiple-selection-with-tag-group).
 
-In the example below, we control the _selectedItem_ to always be _null_ and keep
-our selected items in a state variable, _selectedItems_. We use
-_onSelectedItemChange_ prop to retrieve the _selectedItem_ from _useCombobox_,
-which is added to / removed from the _selectedItems_ array. We also use
-_stateReducer_ to keep the menu open on selection by Enter key or by click, and
-also to keep the _highlightedIndex_ to be the most recent selected item.
+Set `selectedItem: null` and toggle membership in `selectedItems` from
+`onSelectedItemChange`. The reducer keeps the menu open and the chosen book
+highlighted after selection. Moving focus away closes the menu and preserves
+the selection.
 
 The listbox has `aria-multiselectable="true"`, and each option exposes its
 selection state through `aria-selected`. A decorative checkmark shows which
@@ -900,21 +829,18 @@ function ComboBoxExample() {
     {id: 'book-9', author: 'Lev Tolstoy', title: 'Anna Karenina'},
     {id: 'book-10', author: 'Fyodor Dostoevsky', title: 'Crime and Punishment'},
   ]
-  function getBooksFilter(inputValue) {
-    const lowerCasedInputValue = inputValue.toLowerCase()
-
-    return function booksFilter(book) {
-      return (
-        !inputValue ||
-        book.title.toLowerCase().includes(lowerCasedInputValue) ||
-        book.author.toLowerCase().includes(lowerCasedInputValue)
-      )
-    }
+  function filterBooks(inputValue) {
+    const query = inputValue.toLowerCase()
+    return books.filter(
+      book =>
+        book.title.toLowerCase().includes(query) ||
+        book.author.toLowerCase().includes(query),
+    )
   }
 
   function ComboBox() {
     const [items, setItems] = React.useState(books)
-    const [selectedItems, setSelectedItems] = useState([])
+    const [selectedItems, setSelectedItems] = React.useState([])
 
     const {
       isOpen,
@@ -926,10 +852,9 @@ function ComboBoxExample() {
       getItemProps,
     } = useCombobox({
       onInputValueChange({inputValue}) {
-        setItems(books.filter(getBooksFilter(inputValue)))
+        setItems(filterBooks(inputValue))
       },
       items,
-      // there's no actual selection happening in the hook, we're doing it custom via selectedItems.
       selectedItem: null,
       itemToString(item) {
         return item ? item.title : ''
@@ -938,38 +863,25 @@ function ComboBoxExample() {
         if (!selectedItem) {
           return
         }
-        const index = selectedItems.indexOf(selectedItem)
-        if (index > 0) {
-          setSelectedItems([
-            ...selectedItems.slice(0, index),
-            ...selectedItems.slice(index + 1),
-          ])
-        } else if (index === 0) {
-          setSelectedItems([...selectedItems.slice(1)])
-        } else {
-          setSelectedItems([...selectedItems, selectedItem])
-        }
+        setSelectedItems(previous =>
+          previous.includes(selectedItem)
+            ? previous.filter(item => item !== selectedItem)
+            : [...previous, selectedItem],
+        )
       },
-      selectedItem: null,
-      stateReducer: (state, actionAndChanges) => {
-        const {changes, type} = actionAndChanges
-        switch (type) {
-          case useCombobox.stateChangeTypes.InputKeyDownEnter:
-          case useCombobox.stateChangeTypes.ItemClick:
-            return {
-              ...changes,
-              isOpen: true, // keep menu open after selection.
-              highlightedIndex: state.highlightedIndex,
-              inputValue: '', // don't add the item string as input value at selection.
-            }
-          case useCombobox.stateChangeTypes.InputBlur:
-            return {
-              ...changes,
-              inputValue: '', // don't add the item string as input value at selection.
-            }
-          default:
-            return changes
+      stateReducer(state, {changes, type}) {
+        if (type === useCombobox.stateChangeTypes.InputBlur) {
+          return {...changes, selectedItem: state.selectedItem, inputValue: ''}
         }
+        if (changes.selectedItem) {
+          return {
+            ...changes,
+            isOpen: true,
+            highlightedIndex: books.indexOf(changes.selectedItem),
+            inputValue: '',
+          }
+        }
+        return changes
       },
     })
 
@@ -1000,9 +912,8 @@ function ComboBoxExample() {
           </div>
         </div>
         <ul
-          className={`absolute w-72 bg-white dark:bg-zinc-900 mt-1 shadow-md max-h-80 overflow-scroll p-0 z-10 ${
-            !(isOpen && items.length) && 'hidden'
-          }`}
+          className="absolute w-72 bg-white dark:bg-zinc-900 shadow-md max-h-80 overflow-scroll p-0 z-10"
+          hidden={!isOpen}
           {...getMenuProps({'aria-multiselectable': true})}
         >
           {isOpen &&
@@ -1054,7 +965,8 @@ In the example below, we use:
 - **onSelectedItemChange** to be able to call **addItem** from _useTagGroup_.
 - control **inputValue** to be able to filter combobox items by query and
   selected items.
-- **stateReducer** to keep the menu open on selection.
+- **stateReducer** to keep the next available book highlighted after selection.
+  Moving focus to a tag closes the menu and preserves the selection.
 
 [CodeSandbox for combobox with tag group
 example][code-sandbox-combobox-tag-group].
@@ -1078,8 +990,9 @@ function ComboBoxExample() {
     {id: 'book-10', author: 'Fyodor Dostoevsky', title: 'Crime and Punishment'},
   ]
 
+  const initialItems = books.slice(0, 2)
+
   function ComboBox() {
-    const initialItems = books.slice(0, 2)
     const [inputValue, setInputValue] = React.useState('')
 
     const {
@@ -1089,15 +1002,13 @@ function ComboBoxExample() {
       getTagGroupProps,
       items,
       activeIndex,
-    } = useTagGroup({
-      initialItems,
-    })
+    } = useTagGroup({initialItems})
+    const query = inputValue.toLowerCase()
     const itemsToAdd = books.filter(
       book =>
         !items.includes(book) &&
-        (!inputValue ||
-          book.title.toLowerCase().includes(inputValue.toLowerCase()) ||
-          book.author.toLowerCase().includes(inputValue.toLowerCase())),
+        (book.title.toLowerCase().includes(query) ||
+          book.author.toLowerCase().includes(query)),
     )
     const {
       isOpen,
@@ -1122,18 +1033,23 @@ function ComboBoxExample() {
       itemToString(item) {
         return item ? item.title : ''
       },
-      stateReducer(_state, actionAndChanges) {
-        const {changes, type} = actionAndChanges
-
-        if (
-          changes.selectedItem &&
-          type !== useCombobox.stateChangeTypes.InputBlur
-        ) {
-          return {...changes, inputValue: '', highlightedIndex: 0, isOpen: true}
+      stateReducer(state, {changes, type}) {
+        if (type === useCombobox.stateChangeTypes.InputBlur) {
+          return {
+            ...changes,
+            selectedItem: state.selectedItem,
+            inputValue: state.inputValue,
+          }
         }
-
-        console.log(changes)
-
+        if (changes.selectedItem) {
+          const hasMoreBooks = items.length + 1 < books.length
+          return {
+            ...changes,
+            inputValue: '',
+            isOpen: hasMoreBooks,
+            highlightedIndex: hasMoreBooks ? 0 : -1,
+          }
+        }
         return changes
       },
     })
@@ -1141,7 +1057,7 @@ function ComboBoxExample() {
     return (
       <div>
         <div
-          {...getTagGroupProps({'aria-label': 'books usage example'})}
+          {...getTagGroupProps({'aria-label': 'Selected books'})}
           className="inline-flex gap-2 items-center flex-wrap p-1.5"
         >
           {items.map((item, index) => (
@@ -1153,12 +1069,13 @@ function ComboBoxExample() {
               {...getTagProps({index, 'aria-label': item.title})}
             >
               {item.title}
-              <span
+              <button
+                type="button"
                 className="p-1 cursor-pointer border-0 bg-transparent"
                 {...getTagRemoveProps({index, 'aria-label': 'remove'})}
               >
                 &#10005;
-              </span>
+              </button>
             </span>
           ))}
         </div>
@@ -1183,9 +1100,8 @@ function ComboBoxExample() {
           </div>
         </div>
         <ul
-          className={`absolute w-72 bg-white dark:bg-zinc-900 mt-1 shadow-md max-h-80 overflow-scroll p-0 z-10 ${
-            !(isOpen && itemsToAdd.length) && 'hidden'
-          }`}
+          className="absolute w-72 bg-white dark:bg-zinc-900 shadow-md max-h-80 overflow-scroll p-0 z-10"
+          hidden={!isOpen}
           {...getMenuProps()}
         >
           {isOpen &&
@@ -1216,12 +1132,8 @@ function ComboBoxExample() {
 
 ## Using action props
 
-Action props are functions returned by _useCombobox_ along with the state props
-and getter props. They are handy when you need to execute combobox state changes
-from event handlers, state change handlers or any other external location. In
-the example below we clear the selection by clicking on the custom selection
-clearing button. We use the _selectItem_ action prop in order to achieve this
-custom behavior.
+Choose a book, then use the clear button. Its click handler calls
+`selectItem(null)` to clear both the selection and the text in the input.
 
 [CodeSandbox for action props example][code-sandbox-action-props].
 
@@ -1243,16 +1155,13 @@ function ComboBoxExample() {
     {id: 'book-9', author: 'Lev Tolstoy', title: 'Anna Karenina'},
     {id: 'book-10', author: 'Fyodor Dostoevsky', title: 'Crime and Punishment'},
   ]
-  function getBooksFilter(inputValue) {
-    const lowerCasedInputValue = inputValue.toLowerCase()
-
-    return function booksFilter(book) {
-      return (
-        !inputValue ||
-        book.title.toLowerCase().includes(lowerCasedInputValue) ||
-        book.author.toLowerCase().includes(lowerCasedInputValue)
-      )
-    }
+  function filterBooks(inputValue) {
+    const query = inputValue.toLowerCase()
+    return books.filter(
+      book =>
+        book.title.toLowerCase().includes(query) ||
+        book.author.toLowerCase().includes(query),
+    )
   }
 
   function ComboBox() {
@@ -1269,7 +1178,7 @@ function ComboBoxExample() {
       selectItem,
     } = useCombobox({
       onInputValueChange({inputValue}) {
-        setItems(books.filter(getBooksFilter(inputValue)))
+        setItems(filterBooks(inputValue))
       },
       items,
       itemToString(item) {
@@ -1292,10 +1201,7 @@ function ComboBoxExample() {
               aria-label="clear selection"
               className="px-2"
               type="button"
-              onClick={() => {
-                selectItem(null)
-              }}
-              tabIndex={-1}
+              onClick={() => selectItem(null)}
             >
               &#215;
             </button>
@@ -1310,9 +1216,8 @@ function ComboBoxExample() {
           </div>
         </div>
         <ul
-          className={`absolute w-72 bg-white dark:bg-zinc-900 mt-1 shadow-md max-h-80 overflow-scroll p-0 z-10 ${
-            !(isOpen && items.length) && 'hidden'
-          }`}
+          className="absolute w-72 bg-white dark:bg-zinc-900 shadow-md max-h-80 overflow-scroll p-0 z-10"
+          hidden={!isOpen}
           {...getMenuProps()}
         >
           {isOpen &&
@@ -1344,39 +1249,29 @@ function ComboBoxExample() {
 
 ## Virtualizing items with react-virtual
 
-When the number of items in the dropdown is too big, you may want to consider
-using a virtualization technique to avoid loss in performance due to unnecessary
-elements rendered in the DOM. [react-virtual][react-virtual-github] is a great
-library to provide items virtualization and it's the one we will show in the
-example below. There are other libraries as well, such as
-[react-virtualized][react-virtualized-github] and
-[react-virtual][react-virtual-github].
-
-Since **react-virtual** has its own scrolling library, we will use it instead of
-the default one from _Downshift_. Apart from this it's business as usual in both
-the case of using _useCombobox_ and _useVirtual_, about which you can learn in
-the [react-virtual github link][react-virtual-github].
+This example uses [react-virtual][react-virtual-github] to render a window of
+a 1,000-book list. Import `useVirtual` and `defaultRangeExtractor` from
+`react-virtual`. The example adds the highlighted option to the rendered range
+so `aria-activedescendant` still identifies it when you scroll past it. Downshift
+handles keyboard scrolling. Each option exposes its position and the size of
+the list to assistive technology.
 
 [CodeSandbox for virtualized list example][code-sandbox-react-virtual].
 
 ```jsx live
 function ComboBoxExample() {
-  const books = []
+  const books = Array.from({length: 1000}, (_, index) => ({
+    author: `Author ${index + 1}`,
+    title: `Book Number ${index + 1}`,
+  }))
 
-  for (let index = 1; index <= 1000; index++) {
-    books.push({author: `Author ${index}`, title: `Book Number ${index}`})
-  }
-
-  function getBooksFilter(inputValue) {
-    const lowerCasedInputValue = inputValue.toLowerCase()
-
-    return function booksFilter(book) {
-      return (
-        !inputValue ||
-        book.title.toLowerCase().includes(lowerCasedInputValue) ||
-        book.author.toLowerCase().includes(lowerCasedInputValue)
-      )
-    }
+  function filterBooks(inputValue) {
+    const query = inputValue.toLowerCase()
+    return books.filter(
+      book =>
+        book.title.toLowerCase().includes(query) ||
+        book.author.toLowerCase().includes(query),
+    )
   }
 
   function estimateSize() {
@@ -1385,13 +1280,7 @@ function ComboBoxExample() {
 
   function ComboBox() {
     const [items, setItems] = React.useState(books)
-    const listRef = useRef()
-    const rowVirtualizer = useVirtual({
-      size: items.length,
-      parentRef: listRef,
-      estimateSize,
-      overscan: 2,
-    })
+    const listRef = React.useRef(null)
     const {
       isOpen,
       getToggleButtonProps,
@@ -1404,16 +1293,27 @@ function ComboBoxExample() {
     } = useCombobox({
       items,
       onInputValueChange({inputValue}) {
-        setItems(books.filter(getBooksFilter(inputValue)))
+        setItems(filterBooks(inputValue))
       },
       itemToString(item) {
         return item ? item.title : ''
       },
-      scrollIntoView() {},
-      onHighlightedIndexChange: ({highlightedIndex, type}) => {
-        if (type !== useCombobox.stateChangeTypes.MenuMouseLeave) {
-          rowVirtualizer.scrollToIndex(highlightedIndex)
+    })
+    const rowVirtualizer = useVirtual({
+      size: items.length,
+      parentRef: listRef,
+      estimateSize,
+      overscan: 2,
+      rangeExtractor(range) {
+        const indexes = defaultRangeExtractor(range)
+        if (
+          highlightedIndex >= 0 &&
+          highlightedIndex < range.size &&
+          !indexes.includes(highlightedIndex)
+        ) {
+          return [...indexes, highlightedIndex].sort((a, b) => a - b)
         }
+        return indexes
       },
     })
 
@@ -1440,14 +1340,16 @@ function ComboBoxExample() {
           </div>
         </div>
         <ul
-          className={`absolute w-72 bg-white dark:bg-zinc-900 mt-1 shadow-md max-h-80 overflow-scroll p-0 z-10 ${
-            !(isOpen && items.length) && 'hidden'
-          }`}
+          className="absolute w-72 bg-white dark:bg-zinc-900 shadow-md max-h-80 overflow-scroll p-0 z-10"
+          hidden={!isOpen}
           {...getMenuProps({ref: listRef})}
         >
           {isOpen && (
             <>
-              <li key="total-size" style={{height: rowVirtualizer.totalSize}} />
+              <li
+                aria-hidden="true"
+                style={{height: rowVirtualizer.totalSize}}
+              />
               {rowVirtualizer.virtualItems.map(virtualRow => (
                 <li
                   className={cx(
@@ -1457,8 +1359,10 @@ function ComboBoxExample() {
                       'font-bold !text-black dark:!text-white',
                     'py-2 px-3 shadow-sm flex flex-col text-zinc-900 dark:text-zinc-100',
                   )}
-                  key={items[virtualRow.index].id}
+                  key={items[virtualRow.index].title}
                   {...getItemProps({
+                    'aria-posinset': virtualRow.index + 1,
+                    'aria-setsize': items.length,
                     index: virtualRow.index,
                     item: items[virtualRow.index],
                   })}
@@ -1501,39 +1405,46 @@ changes in the API and the behaviour of _useCombobox_, detailed in the
 
 ## Other usage examples
 
-To see more cool stuff you can build with _useCombobox_, explore the [examples
-repository][examples-code-sandbox].
+For search backed by a service, see the [Algolia autocomplete][code-sandbox-algolia]
+and [Apollo character search][code-sandbox-apollo].
+Browse the [examples catalog][examples-code-sandbox] for more recipes.
 
 [combobox-aria]:
   https://www.w3.org/WAI/ARIA/apg/patterns/combobox/
 [use-combobox-github]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox
+[code-sandbox-quickstart]:
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fquickstart.js&moduleview=1
+[code-sandbox-async-search]:
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fasync-search.js&moduleview=1
 [code-sandbox-basic-usage]:
-  https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fbasic-usage.js&moduleview=1
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fbasic-usage.js&moduleview=1
 [code-sandbox-material-ui-usage]:
-  https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fmaterial-ui%2Findex.js&moduleview=1
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fmaterial-ui%2Findex.js&moduleview=1
 [code-sandbox-controlling-state]:
-  https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fcontrolling-state.js&moduleview=1
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fcontrolling-state.js&moduleview=1
 [code-sandbox-state-reducer]:
-  https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fstate-reducer.js&moduleview=1
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fstate-reducer.js&moduleview=1
 [code-sandbox-custom-window]:
-  https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fiframe.js&moduleview=1
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fiframe.js&moduleview=1
 [code-sandbox-basic-multiple-selection]:
-  https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fbasic-multiple-selection.js&moduleview=1
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fbasic-multiple-selection.js&moduleview=1
 [code-sandbox-action-props]:
-  https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Faction-props.js&moduleview=1
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Faction-props.js&moduleview=1
 [code-sandbox-react-virtual]:
-  https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Freact-virtual.js&moduleview=1
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Freact-virtual.js&moduleview=1
 [examples-code-sandbox]:
-  https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Findex.js&moduleview=1
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Findex.js&moduleview=1
 [code-sandbox-combobox-tag-group]:
-  https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Ftag-group-multiple-selection.js&moduleview=1
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Ftag-group-multiple-selection.js&moduleview=1
 [react-virtual-github]: https://github.com/tannerlinsley/react-virtual
-[react-virtualized-github]: https://github.com/bvaughn/react-virtualized
-[react-window-github]: https://github.com/bvaughn/react-window
 [migration-guide-v7]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V7.md#usecombobox
 [migration-guide-v8]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V8.md
 [migration-guide-v9]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V9.md
+[code-sandbox-apollo]:
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fapollo-useCombobox%2Findex.js&moduleview=1
+[code-sandbox-algolia]:
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Falgolia-instantsearch%2Findex.js&moduleview=1
