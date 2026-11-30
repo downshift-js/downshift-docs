@@ -11,6 +11,8 @@ with the keyboard or a remove button.
 
 ## Quickstart
 
+[Open the quickstart example in CodeSandbox][code-sandbox-quickstart].
+
 ```jsx
 import React from 'react'
 import {useTagGroup} from 'downshift'
@@ -71,8 +73,9 @@ function TagGroupExample() {
     {id: 'book-10', author: 'Fyodor Dostoevsky', title: 'Crime and Punishment'},
   ]
 
+  const initialItems = books.slice(0, 5)
+
   function TagGroup() {
-    const initialItems = books.slice(0, 5)
     const {
       addItem,
       getTagProps,
@@ -86,7 +89,7 @@ function TagGroupExample() {
     return (
       <div>
         <div
-          {...getTagGroupProps({'aria-label': 'books usage example'})}
+          {...getTagGroupProps({'aria-label': 'Selected books'})}
           className="inline-flex gap-2 items-center flex-wrap p-1.5"
         >
           {items.map((item, index) => (
@@ -112,15 +115,7 @@ function TagGroupExample() {
         <ul>
           {itemsToAdd.map(item => (
             <li key={item.id}>
-              <button
-                tabIndex={0}
-                onClick={() => {
-                  addItem(item)
-                }}
-                onKeyDown={({key}) => {
-                  key === 'Enter' && addItem(item)
-                }}
-              >
+              <button type="button" onClick={() => addItem(item)}>
                 {item.title}
               </button>
             </li>
@@ -150,4 +145,6 @@ See the [useTagGroup API reference][use-tag-group-github] for all props and retu
 [use-tag-group-github]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/useTagGroup
 [code-sandbox-basic-usage]:
-  https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fhooks%2FuseTagGroup%2Fbasic-usage.js%3A9%2C12&moduleview=1
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseTagGroup%2Fbasic-usage.js&moduleview=1
+[code-sandbox-quickstart]:
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseTagGroup%2Fquickstart.js&moduleview=1

@@ -1,4 +1,6 @@
 import React from 'react'
+import {createPortal} from 'react-dom'
+import {useColorMode} from '@docusaurus/theme-common'
 import Downshift, {
   useCombobox,
   useSelect,
@@ -19,7 +21,24 @@ import {
   ListItemText,
 } from '@material-ui/core'
 import Frame, {useFrame} from 'react-frame-component'
-import {useVirtual} from 'react-virtual'
+import {defaultRangeExtractor, useVirtual} from 'react-virtual'
+
+function FrameStyles() {
+  const {document: frameDocument} = useFrame()
+  const {colorMode} = useColorMode()
+
+  React.useEffect(() => {
+    frameDocument.documentElement.dataset.theme = colorMode
+  }, [frameDocument, colorMode])
+
+  const stylesheets = document.querySelectorAll('link[rel="stylesheet"]')
+  return createPortal(
+    Array.from(stylesheets, ({href, media}) => (
+      <link key={href} rel="stylesheet" href={href} media={media} />
+    )),
+    frameDocument.head,
+  )
+}
 
 // Add react-live imports you need here
 const ReactLiveScope = {
@@ -41,7 +60,9 @@ const ReactLiveScope = {
   ListItem,
   ListItemText,
   Frame,
+  FrameStyles,
   useFrame,
+  defaultRangeExtractor,
   useVirtual,
   ...React,
 }
