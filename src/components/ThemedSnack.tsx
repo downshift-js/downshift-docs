@@ -5,11 +5,5 @@ import {useColorMode} from '@docusaurus/theme-common'
 export const ThemedSnack = ({snackId}) => {
   const {colorMode} = useColorMode()
 
-  return (
-    <Snack
-      snackId={snackId}
-      theme={colorMode}
-      platform="ios"
-    />
-  )
+  return <Snack snackId={snackId} theme={colorMode} platform="ios" />
 }

@@ -5,7 +5,7 @@ import Downshift, {
   useCombobox,
   useSelect,
   useMultipleSelection,
-  useTagGroup
+  useTagGroup,
 } from 'downshift'
 import cx from 'clsx'
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore'

@@ -39,7 +39,10 @@ export default function FruitCombobox() {
           <li
             key={item}
             {...combobox.getItemProps({item, index})}
-            style={{fontWeight: combobox.highlightedIndex === index ? 'bold' : 'normal'}}
+            style={{
+              fontWeight:
+                combobox.highlightedIndex === index ? 'bold' : 'normal',
+            }}
           >
             {item}
           </li>
@@ -171,26 +174,27 @@ highlight moves through the options. `getInputProps()` sets `role="combobox"`
 and connects the input to the listbox from `getMenuProps()` through
 `aria-controls`.
 
-| Returned prop | Element | Purpose |
-| --- | --- | --- |
-| `getLabelProps` | `<label>` | Labels the input. |
-| `getInputProps` | `<input>` | Handles typing and keyboard navigation. |
-| `getToggleButtonProps` | `<button>` | Opens or closes the list from an optional button. |
-| `getMenuProps` | `<ul>` | Identifies the listbox. |
-| `getItemProps` | `<li>` | Wires each option to its item and index. |
-| `isOpen` |  | Whether the list is open. |
-| `highlightedIndex` |  | Index of the highlighted option, or `-1` when none is highlighted. |
-| `selectedItem` |  | The selected item. |
-| `inputValue` |  | The text in the input. |
+| Returned prop          | Element    | Purpose                                                            |
+| ---------------------- | ---------- | ------------------------------------------------------------------ |
+| `getLabelProps`        | `<label>`  | Labels the input.                                                  |
+| `getInputProps`        | `<input>`  | Handles typing and keyboard navigation.                            |
+| `getToggleButtonProps` | `<button>` | Opens or closes the list from an optional button.                  |
+| `getMenuProps`         | `<ul>`     | Identifies the listbox.                                            |
+| `getItemProps`         | `<li>`     | Wires each option to its item and index.                           |
+| `isOpen`               |            | Whether the list is open.                                          |
+| `highlightedIndex`     |            | Index of the highlighted option, or `-1` when none is highlighted. |
+| `selectedItem`         |            | The selected item.                                                 |
+| `inputValue`           |            | The text in the input.                                             |
 
-See the [useCombobox API reference][use-combobox-github] for all props and return values.
+See the [useCombobox API reference][use-combobox-github] for all props and
+return values.
 
 ## Async search
 
 Type `p`, then quickly type `r`. The simulated search for `pr` finishes first
-and shows *Pride and Prejudice*. When the slower search for `p` finishes, its
-results go into a `Map` under `p`. Press Backspace to see both *Piranesi* and
-*Pride and Prejudice* immediately. Try `xyz` to see the empty state.
+and shows _Pride and Prejudice_. When the slower search for `p` finishes, its
+results go into a `Map` under `p`. Press Backspace to see both _Piranesi_ and
+_Pride and Prejudice_ immediately. Try `xyz` to see the empty state.
 
 The menu reads only the entry for the current query. Trimming and lowercasing
 the input lets `P` and `p` reuse the same search, even while it is in flight.
@@ -410,10 +414,15 @@ function ComboBoxExample() {
                     primary={item.title}
                     secondary={item.author}
                     primaryTypographyProps={{
-                      style: {fontWeight: selectedItem === item ? 'bold' : undefined},
+                      style: {
+                        fontWeight: selectedItem === item ? 'bold' : undefined,
+                      },
                     }}
                     secondaryTypographyProps={{
-                      color: highlightedIndex === index ? 'inherit' : 'textSecondary',
+                      color:
+                        highlightedIndex === index
+                          ? 'inherit'
+                          : 'textSecondary',
                     }}
                   />
                 </ListItem>
@@ -434,12 +443,12 @@ function ComboBoxExample() {
 Controlling state is possible by receiving the state changes done by Downshift
 via onChange props (_onHighlightedIndexChange_, _onSelectedItemChange_,
 _onStateChange_ etc.). You can then change them based on your requirements and
-pass them back to _useCombobox_ as props, such as
-_highlightedIndex_ or _selectedItem_.
+pass them back to _useCombobox_ as props, such as _highlightedIndex_ or
+_selectedItem_.
 
-Both comboboxes share the same `selectedItem`. Choose a book in either one
-to see its title in both inputs. Open the other picker to choose another
-book, or type to filter its options.
+Both comboboxes share the same `selectedItem`. Choose a book in either one to
+see its title in both inputs. Open the other picker to choose another book, or
+type to filter its options.
 
 [CodeSandbox for controlling state example][code-sandbox-controlling-state].
 
@@ -573,12 +582,12 @@ function ComboBoxExample() {
 
 ### Cancel an edit with Escape
 
-Type `war`, then press Arrow Down and Enter to select *War and Peace*. Replace
-the input text with `idi` and press Escape. The menu closes and the input
-shows *War and Peace* again.
+Type `war`, then press Arrow Down and Enter to select _War and Peace_. Replace
+the input text with `idi` and press Escape. The menu closes and the input shows
+_War and Peace_ again.
 
-On Escape, Downshift already closes the open menu and clears the highlight.
-The `stateReducer` keeps those `changes` and restores `inputValue` from
+On Escape, Downshift already closes the open menu and clears the highlight. The
+`stateReducer` keeps those `changes` and restores `inputValue` from
 `state.selectedItem`. If you haven't selected a book yet, it clears the input.
 
 [Open the state reducer example in CodeSandbox][code-sandbox-state-reducer].
@@ -646,8 +655,8 @@ render(<BookCombobox />)
 
 ### Outside dismissal
 
-If a parent popover closes and unmounts the combobox on an outside click or
-tap, it can handle that dismissal itself. Since v9.5, Downshift marks that
+If a parent popover closes and unmounts the combobox on an outside click or tap,
+it can handle that dismissal itself. Since v9.5, Downshift marks that
 `InputBlur` action with `source === 'outside'`. Return the current state for
 that action and pass through the usual changes when the user tabs away.
 
@@ -676,9 +685,9 @@ When using _useCombobox_ in an **iframe** or in any other scenario that uses a
 to provide that _window_ object to the hook as well. Internally, we rely on the
 _window_ for DOM related logic and working with the wrong object will make the
 hook behave unexpectedly. For example, when using **react-frame-component** to
-produce an _iframe_ container, we should pass its _window_ object to the hook
-as shown below. The playground’s `FrameStyles` component loads the docs
-stylesheet into the iframe and applies the current color theme.
+produce an _iframe_ container, we should pass its _window_ object to the hook as
+shown below. The playground’s `FrameStyles` component loads the docs stylesheet
+into the iframe and applies the current color theme.
 
 [CodeSandbox for custom window example][code-sandbox-custom-window].
 
@@ -794,13 +803,12 @@ function ComboBoxExample() {
 ## Basic Multiple Selection
 
 Select any number of books from the list. To display selected items as removable
-tags, see the
-[useTagGroup example](#multiple-selection-with-tag-group).
+tags, see the [useTagGroup example](#multiple-selection-with-tag-group).
 
 Set `selectedItem: null` and toggle membership in `selectedItems` from
 `onSelectedItemChange`. The reducer keeps the menu open and the chosen book
-highlighted after selection. Moving focus away closes the menu and preserves
-the selection.
+highlighted after selection. Moving focus away closes the menu and preserves the
+selection.
 
 The listbox has `aria-multiselectable="true"`, and each option exposes its
 selection state through `aria-selected`. A decorative checkmark shows which
@@ -1247,12 +1255,12 @@ function ComboBoxExample() {
 
 ## Virtualizing items with react-virtual
 
-This example uses [react-virtual][react-virtual-github] to render a window of
-a 1,000-book list. Import `useVirtual` and `defaultRangeExtractor` from
+This example uses [react-virtual][react-virtual-github] to render a window of a
+1,000-book list. Import `useVirtual` and `defaultRangeExtractor` from
 `react-virtual`. The example adds the highlighted option to the rendered range
-so `aria-activedescendant` still identifies it when you scroll past it. Downshift
-handles keyboard scrolling. Each option exposes its position and the size of
-the list to assistive technology.
+so `aria-activedescendant` still identifies it when you scroll past it.
+Downshift handles keyboard scrolling. Each option exposes its position and the
+size of the list to assistive technology.
 
 [CodeSandbox for virtualized list example][code-sandbox-react-virtual].
 
@@ -1396,19 +1404,19 @@ the migration pages for [v8][migration-guide-v8] and [v9][migration-guide-v9].
 
 ## Breaking Changes in v7
 
-Since version 7, _useCombobox_ supports the ARIA 1.2 pattern for the
-combobox, which contains some changes from the ARIA 1.1 pattern. This brings
-changes in the API and the behaviour of _useCombobox_, detailed in the
-[migration page][migration-guide-v7].
+Since version 7, _useCombobox_ supports the ARIA 1.2 pattern for the combobox,
+which contains some changes from the ARIA 1.1 pattern. This brings changes in
+the API and the behaviour of _useCombobox_, detailed in the [migration
+page][migration-guide-v7].
 
 ## Other usage examples
 
-For search backed by a service, see the [Algolia autocomplete][code-sandbox-algolia]
-and [Apollo character search][code-sandbox-apollo].
-Browse the [examples catalog][examples-code-sandbox] for more recipes.
+For search backed by a service, see the [Algolia
+autocomplete][code-sandbox-algolia] and [Apollo character
+search][code-sandbox-apollo]. Browse the [examples
+catalog][examples-code-sandbox] for more recipes.
 
-[combobox-aria]:
-  https://www.w3.org/WAI/ARIA/apg/patterns/combobox/
+[combobox-aria]: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/
 [use-combobox-github]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox
 [code-sandbox-async-search]:

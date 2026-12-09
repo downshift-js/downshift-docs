@@ -38,7 +38,7 @@ const config = {
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
   organizationName: 'downshift-js', // Usually your GitHub org/user name.
-  projectName: 'downshift', // Usually your repo name.
+  projectName: 'downshift-docs', // Usually your repo name.
 
   // Even if you don't use internationalization, you can use this field to set useful
   // metadata like html lang. For example, if your site is Chinese, you may want

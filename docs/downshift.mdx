@@ -44,9 +44,9 @@ _Downshift_ are used as follows:
 | `getRootProps`         | `<div>`    | Call and destructure its returned object on the input and toggle button parent.              |
 | `getInputProps`        | `<input>`  | Call and destructure its returned object on the input element.                               |
 | `getMenuProps`         | `<ul>`     | Call and destructure its returned object on the menu element.                                |
-| `getItemProps`         | `<li>`     | Pass the `item` and its optional `index`, then spread the result onto the option.           |
+| `getItemProps`         | `<li>`     | Pass the `item` and its optional `index`, then spread the result onto the option.            |
 | `isOpen`               |            | State value with the open state of the menu. Used below for conditionally showing the items. |
-| `highlightedIndex`     |            | State value with the index of the highlighted menu item. Used below for styling.              |
+| `highlightedIndex`     |            | State value with the index of the highlighted menu item. Used below for styling.             |
 | `selectedItem`         |            | State value with the item that is selected. Used below for styling.                          |
 | `inputValue`           |            | State value with the search query. Used below for filtering the items.                       |
 
@@ -176,8 +176,8 @@ child element rendered. This way forces your widget into having all elements
 compatible with the ARIA combobox HTML structure. It will still work but this
 structure is not supported by all screen readers. Since this is how the usage
 was advertised in the past, we are still supporting it, but we strongly suggest
-moving either to the structure with the _getRootProps_ or even better to use
-the _useCombobox_ hook.
+moving either to the structure with the _getRootProps_ or even better to use the
+_useCombobox_ hook.
 
 [CodeSandbox for usage without getRootProps.][code-sandbox-no-get-root-props]
 
@@ -288,8 +288,7 @@ repository][examples-code-sandbox].
 
 [combobox-aria]:
   https://www.w3.org/WAI/ARIA/apg/example-index/combobox/combobox-autocomplete-list.html
-[use-a-render-prop]:
-  https://medium.com/@mjackson/use-a-render-prop-50de598f11ce
+[use-a-render-prop]: https://medium.com/@mjackson/use-a-render-prop-50de598f11ce
 [github-page]: https://github.com/downshift-js/downshift
 [code-sandbox-no-get-root-props]:
   https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fdownshift%2Fordered-examples%2F01-basic-autocomplete.js&moduleview=1
