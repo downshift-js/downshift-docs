@@ -27,7 +27,8 @@ function reactJsxRuntimeCompatPlugin() {
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'Downshift',
-  tagline: 'Dinosaurs are cool',
+  tagline:
+    'Primitives to build simple, flexible, WAI-ARIA compliant React autocomplete, combobox or select dropdown components.',
   url: 'https://downshift-js.com',
   baseUrl: '/',
   onBrokenLinks: 'throw',
@@ -39,7 +40,7 @@ const config = {
   organizationName: 'downshift-js', // Usually your GitHub org/user name.
   projectName: 'downshift', // Usually your repo name.
 
-  // Even if you don't use internalization, you can use this field to set useful
+  // Even if you don't use internationalization, you can use this field to set useful
   // metadata like html lang. For example, if your site is Chinese, you may want
   // to replace "en" with "zh-Hans".
   i18n: {

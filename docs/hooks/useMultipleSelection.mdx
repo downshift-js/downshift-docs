@@ -35,7 +35,7 @@ export default function SelectedFruit() {
     <div>
       <ul aria-label="Selected fruit">
         {selectedItems.map((fruit, index) => (
-          <li key={fruit} {...getSelectedItemProps({index})}>
+          <li key={fruit} {...getSelectedItemProps({selectedItem: fruit, index})}>
             {fruit}
           </li>
         ))}
@@ -76,7 +76,7 @@ function MultipleComboBoxExample() {
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
     {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
     {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
-    {id: 'book-4', author: 'Oscar Wilde', title: 'A Picture of Dorian Gray'},
+    {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
     {id: 'book-5', author: 'George Orwell', title: '1984'},
     {id: 'book-6', author: 'Jane Austen', title: 'Pride and Prejudice'},
     {id: 'book-7', author: 'Marcus Aurelius', title: 'Meditations'},
@@ -250,7 +250,7 @@ function MultipleSelectExample() {
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
     {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
     {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
-    {id: 'book-4', author: 'Oscar Wilde', title: 'A Picture of Dorian Gray'},
+    {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
     {id: 'book-5', author: 'George Orwell', title: '1984'},
     {id: 'book-6', author: 'Jane Austen', title: 'Pride and Prejudice'},
     {id: 'book-7', author: 'Marcus Aurelius', title: 'Meditations'},
