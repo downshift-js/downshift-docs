@@ -41,6 +41,6 @@ components accessible and functional while giving developers complete freedom
 when building the UI.
 
 [combobox-aria]:
-  https://w3c.github.io/aria-practices/examples/combobox/combobox-autocomplete-list.html
+  https://www.w3.org/WAI/ARIA/apg/example-index/combobox/combobox-autocomplete-list.html
 [select-aria]:
-  https://w3c.github.io/aria-practices/examples/combobox/combobox-select-only.html
+  https://www.w3.org/WAI/ARIA/apg/example-index/combobox/combobox-select-only.html

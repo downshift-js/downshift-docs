@@ -11,8 +11,9 @@ import {ThemedSnack} from '@site/src/components/ThemedSnack'
 ## Deprecated
 
 `useMultipleSelection` manages keyboard navigation and removal for selected
-items in existing dropdowns. For new tag lists, use [useTagGroup](/use-tag-group)
-with a [combobox](/use-combobox#multiple-selection-with-tag-group) or
+items in existing dropdowns. For new tag lists, use
+[useTagGroup](/use-tag-group) with a
+[combobox](/use-combobox#multiple-selection-with-tag-group) or
 [select](/use-select#multiple-selection-with-tag-group).
 
 ## Quickstart
@@ -35,7 +36,10 @@ export default function SelectedFruit() {
     <div>
       <ul aria-label="Selected fruit">
         {selectedItems.map((fruit, index) => (
-          <li key={fruit} {...getSelectedItemProps({index})}>
+          <li
+            key={fruit}
+            {...getSelectedItemProps({selectedItem: fruit, index})}
+          >
             {fruit}
           </li>
         ))}
@@ -51,9 +55,8 @@ export default function SelectedFruit() {
 }
 ```
 
-Focus **Select all fruit** and press Arrow Left to reach the last selected
-item. Press Backspace to remove it, or activate the button to restore all three
-items.
+Focus **Select all fruit** and press Arrow Left to reach the last selected item.
+Press Backspace to remove it, or activate the button to restore all three items.
 
 ## Usage with combobox
 
@@ -65,8 +68,8 @@ or _flex_ display.
 
 Each selected book has a remove button. The combobox controls its query and
 passes each choice to `addSelectedItem`. The selected items belong to
-`useMultipleSelection`, so the combobox's `selectedItem` stays `null`.
-Moving focus to a selected book closes the menu without adding a book.
+`useMultipleSelection`, so the combobox's `selectedItem` stays `null`. Moving
+focus to a selected book closes the menu without adding a book.
 
 [CodeSandbox for combobox usage example][code-sandbox-combobox-usage].
 
@@ -76,7 +79,7 @@ function MultipleComboBoxExample() {
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
     {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
     {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
-    {id: 'book-4', author: 'Oscar Wilde', title: 'A Picture of Dorian Gray'},
+    {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
     {id: 'book-5', author: 'George Orwell', title: '1984'},
     {id: 'book-6', author: 'Jane Austen', title: 'Pride and Prejudice'},
     {id: 'book-7', author: 'Marcus Aurelius', title: 'Meditations'},
@@ -250,7 +253,7 @@ function MultipleSelectExample() {
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
     {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
     {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
-    {id: 'book-4', author: 'Oscar Wilde', title: 'A Picture of Dorian Gray'},
+    {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
     {id: 'book-5', author: 'George Orwell', title: '1984'},
     {id: 'book-6', author: 'Jane Austen', title: 'Pride and Prejudice'},
     {id: 'book-7', author: 'Marcus Aurelius', title: 'Meditations'},
@@ -385,16 +388,17 @@ Pass `{preventKeyAction: isOpen}` to `getDropdownProps` to keep Backspace and
 the arrow keys in the open dropdown. When it closes, those keys can remove or
 navigate the selected items again.
 
-| Returned prop | Element | Purpose |
-| --- | --- | --- |
-| `getDropdownProps` | `<input>` or `<button>` | Handles keyboard navigation from the dropdown to the selected items. |
-| `getSelectedItemProps` | `<span>` or `<li>` | Handles focus and keyboard removal for a selected item. |
-| `selectedItems` |  | The selected items to render. |
-| `addSelectedItem` |  | Adds an item to the selection. |
-| `removeSelectedItem` |  | Removes an item from the selection. |
-| `setSelectedItems` |  | Replaces the selection. |
+| Returned prop          | Element                 | Purpose                                                              |
+| ---------------------- | ----------------------- | -------------------------------------------------------------------- |
+| `getDropdownProps`     | `<input>` or `<button>` | Handles keyboard navigation from the dropdown to the selected items. |
+| `getSelectedItemProps` | `<span>` or `<li>`      | Handles focus and keyboard removal for a selected item.              |
+| `selectedItems`        |                         | The selected items to render.                                        |
+| `addSelectedItem`      |                         | Adds an item to the selection.                                       |
+| `removeSelectedItem`   |                         | Removes an item from the selection.                                  |
+| `setSelectedItems`     |                         | Replaces the selection.                                              |
 
-See the [useMultipleSelection API reference][use-multiple-selection-github] for all props and return values.
+See the [useMultipleSelection API reference][use-multiple-selection-github] for
+all props and return values.
 
 ## React Native
 
@@ -410,8 +414,8 @@ _useMultipleSelection_ has been affected by breaking changes in v8 and v9, so
 check out the migration pages for [v8][migration-guide-v8] and
 [v9][migration-guide-v9].
 
-In v9, removal announcements are opt-in. To announce a removal in a live
-region, pass `getA11yStatusMessage` to `useMultipleSelection`.
+In v9, removal announcements are opt-in. To announce a removal in a live region,
+pass `getA11yStatusMessage` to `useMultipleSelection`.
 
 ## Other usage examples
 

@@ -9,8 +9,8 @@ import {MaterialUITheme} from '@site/src/components/MaterialUITheme'
 
 # useSelect
 
-`useSelect` turns a button and a list of options into a
-[select-only combobox][select-aria] with keyboard navigation and typeahead.
+`useSelect` turns a button and a list of options into a [select-only
+combobox][select-aria] with keyboard navigation and typeahead.
 
 ## Quickstart
 
@@ -34,7 +34,9 @@ export default function FruitSelect() {
           <li
             key={item}
             {...select.getItemProps({item, index})}
-            style={{fontWeight: select.highlightedIndex === index ? 'bold' : 'normal'}}
+            style={{
+              fontWeight: select.highlightedIndex === index ? 'bold' : 'normal',
+            }}
           >
             {item}
           </li>
@@ -63,7 +65,7 @@ function SelectExample() {
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
     {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
     {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
-    {id: 'book-4', author: 'Oscar Wilde', title: 'A Picture of Dorian Gray'},
+    {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
     {id: 'book-5', author: 'George Orwell', title: '1984'},
     {id: 'book-6', author: 'Jane Austen', title: 'Pride and Prejudice'},
     {id: 'book-7', author: 'Marcus Aurelius', title: 'Meditations'},
@@ -141,27 +143,29 @@ function SelectExample() {
 
 ## Props used in examples
 
-| Returned prop | Element | Purpose |
-| --- | --- | --- |
-| `getLabelProps` | `<label>` | Labels the toggle. |
-| `getToggleButtonProps` | `<button>` | Opens the list and handles keyboard navigation. |
-| `getMenuProps` | `<ul>` | Identifies the listbox. |
-| `getItemProps` | `<li>` | Wires each option to its item and index. |
-| `isOpen` |  | Whether the list is open. |
-| `highlightedIndex` |  | Index of the highlighted option, or `-1` when none is highlighted. |
-| `selectedItem` |  | The item to display on the toggle. |
+| Returned prop          | Element    | Purpose                                                            |
+| ---------------------- | ---------- | ------------------------------------------------------------------ |
+| `getLabelProps`        | `<label>`  | Labels the toggle.                                                 |
+| `getToggleButtonProps` | `<button>` | Opens the list and handles keyboard navigation.                    |
+| `getMenuProps`         | `<ul>`     | Identifies the listbox.                                            |
+| `getItemProps`         | `<li>`     | Wires each option to its item and index.                           |
+| `isOpen`               |            | Whether the list is open.                                          |
+| `highlightedIndex`     |            | Index of the highlighted option, or `-1` when none is highlighted. |
+| `selectedItem`         |            | The item to display on the toggle.                                 |
 
-See the [useSelect API reference][use-select-github] for all props and return values.
+See the [useSelect API reference][use-select-github] for all props and return
+values.
 
 ## Disabled options
 
-Open the list and use the arrow keys to move from *Piranesi* to *Middlemarch*.
-*War and Peace* is on loan, so the highlight skips it and clicking it leaves
-the selection unchanged. Pass `isItemDisabled` to `useSelect`.
-`getItemProps` then sets `aria-disabled` on the option and handles the
-interaction. The visible “on loan” text explains why the book is unavailable.
+Open the list and use the arrow keys to move from _Piranesi_ to _Middlemarch_.
+_War and Peace_ is on loan, so the highlight skips it and clicking it leaves the
+selection unchanged. Pass `isItemDisabled` to `useSelect`. `getItemProps` then
+sets `aria-disabled` on the option and handles the interaction. The visible “on
+loan” text explains why the book is unavailable.
 
-[Open the disabled options example in CodeSandbox][code-sandbox-disabled-options].
+[Open the disabled options example in
+CodeSandbox][code-sandbox-disabled-options].
 
 ```jsx live noInline
 const books = [
@@ -230,7 +234,7 @@ the same as on React web.
 
 A custom _select_ element can be created using UI Library components as well.
 Many libraries provide basic elements such as buttons, texts/labels, and lists,
-which can be styled according to each library guidelines. _useSelect_ provides
+which can be styled according to each library's guidelines. _useSelect_ provides
 the additional stateful logic to transform this selection of basic components
 into a fully working dropdown element.
 
@@ -258,7 +262,7 @@ function SelectExample() {
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
     {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
     {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
-    {id: 'book-4', author: 'Oscar Wilde', title: 'A Picture of Dorian Gray'},
+    {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
     {id: 'book-5', author: 'George Orwell', title: '1984'},
     {id: 'book-6', author: 'Jane Austen', title: 'Pride and Prejudice'},
     {id: 'book-7', author: 'Marcus Aurelius', title: 'Meditations'},
@@ -332,10 +336,15 @@ function SelectExample() {
                     primary={item.title}
                     secondary={item.author}
                     primaryTypographyProps={{
-                      style: {fontWeight: selectedItem === item ? 'bold' : undefined},
+                      style: {
+                        fontWeight: selectedItem === item ? 'bold' : undefined,
+                      },
                     }}
                     secondaryTypographyProps={{
-                      color: highlightedIndex === index ? 'inherit' : 'textSecondary',
+                      color:
+                        highlightedIndex === index
+                          ? 'inherit'
+                          : 'textSecondary',
                     }}
                   />
                 </ListItem>
@@ -371,7 +380,7 @@ function SelectExample() {
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
     {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
     {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
-    {id: 'book-4', author: 'Oscar Wilde', title: 'A Picture of Dorian Gray'},
+    {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
     {id: 'book-5', author: 'George Orwell', title: '1984'},
     {id: 'book-6', author: 'Jane Austen', title: 'Pride and Prejudice'},
     {id: 'book-7', author: 'Marcus Aurelius', title: 'Meditations'},
@@ -472,13 +481,13 @@ function SelectExample() {
 
 ### Type to select with the menu closed
 
-Tab to the **Sort by** button and type `o`. The button shows *Oldest first*
-and the menu stays closed.
+Tab to the **Sort by** button and type `o`. The button shows _Oldest first_ and
+the menu stays closed.
 
 By default, typing on a closed select opens the menu and highlights the match.
-This `stateReducer` uses Downshift's proposed `highlightedIndex` to select
-that match immediately. When the menu is already open, typing still highlights
-a match and Enter selects it.
+This `stateReducer` uses Downshift's proposed `highlightedIndex` to select that
+match immediately. When the menu is already open, typing still highlights a
+match and Enter selects it.
 
 [Open the state reducer example in CodeSandbox][code-sandbox-state-reducer].
 
@@ -640,9 +649,9 @@ When using _useSelect_ in an **iframe** or in any other scenario that uses a
 provide that _window_ object to the hook as well. Internally, we rely on the
 _window_ for DOM related logic and working with the wrong object will make the
 hook behave unexpectedly. For example, when using **react-frame-component** to
-produce an _iframe_ container, we should pass its _window_ object to the hook
-as shown below. The playground’s `FrameStyles` component loads the docs
-stylesheet into the iframe and applies the current color theme.
+produce an _iframe_ container, we should pass its _window_ object to the hook as
+shown below. The playground’s `FrameStyles` component loads the docs stylesheet
+into the iframe and applies the current color theme.
 
 [CodeSandbox for custom window example][code-sandbox-custom-window].
 
@@ -652,7 +661,7 @@ function SelectExample() {
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
     {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
     {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
-    {id: 'book-4', author: 'Oscar Wilde', title: 'A Picture of Dorian Gray'},
+    {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
     {id: 'book-5', author: 'George Orwell', title: '1984'},
     {id: 'book-6', author: 'Jane Austen', title: 'Pride and Prejudice'},
     {id: 'book-7', author: 'Marcus Aurelius', title: 'Meditations'},
@@ -735,16 +744,15 @@ function SelectExample() {
 }
 ```
 
-## Basic Multiple selection
+## Basic Multiple Selection
 
 Select any number of books from the list. To display selected items as removable
-tags, see the
-[useTagGroup example](#multiple-selection-with-tag-group).
+tags, see the [useTagGroup example](#multiple-selection-with-tag-group).
 
 Set `selectedItem: null` and toggle membership in `selectedItems` from
 `onSelectedItemChange`. The reducer keeps the menu open and the chosen book
-highlighted after selection. Moving focus away closes the menu and preserves
-the selection.
+highlighted after selection. Moving focus away closes the menu and preserves the
+selection.
 
 The listbox has `aria-multiselectable="true"`, and each option exposes its
 selection state through `aria-selected`. A decorative checkmark shows which
@@ -759,7 +767,7 @@ function SelectExample() {
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
     {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
     {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
-    {id: 'book-4', author: 'Oscar Wilde', title: 'A Picture of Dorian Gray'},
+    {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
     {id: 'book-5', author: 'George Orwell', title: '1984'},
     {id: 'book-6', author: 'Jane Austen', title: 'Pride and Prejudice'},
     {id: 'book-7', author: 'Marcus Aurelius', title: 'Meditations'},
@@ -886,8 +894,7 @@ In the example below, we use:
 - **stateReducer** to keep the next available book highlighted after selection.
   Moving focus to a tag closes the menu and preserves the selection.
 
-[CodeSandbox for select with tag group
-example][code-sandbox-select-tag-group].
+[CodeSandbox for select with tag group example][code-sandbox-select-tag-group].
 
 ```jsx live
 function TagGroupExample() {
@@ -895,7 +902,7 @@ function TagGroupExample() {
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
     {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
     {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
-    {id: 'book-4', author: 'Oscar Wilde', title: 'A Picture of Dorian Gray'},
+    {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
     {id: 'book-5', author: 'George Orwell', title: '1984'},
     {id: 'book-6', author: 'Jane Austen', title: 'Pride and Prejudice'},
     {id: 'book-7', author: 'Marcus Aurelius', title: 'Meditations'},
@@ -1026,8 +1033,8 @@ function TagGroupExample() {
 ## Using action props
 
 Hover over the toggle to open the menu with `openMenu()`. Moving the pointer
-outside the select calls `closeMenu()`. Choose a book, then use the clear
-button to remove the selection with `selectItem(null)`.
+outside the select calls `closeMenu()`. Choose a book, then use the clear button
+to remove the selection with `selectItem(null)`.
 
 [CodeSandbox for action props example][code-sandbox-action-props].
 
@@ -1037,7 +1044,7 @@ function SelectExample() {
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
     {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
     {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
-    {id: 'book-4', author: 'Oscar Wilde', title: 'A Picture of Dorian Gray'},
+    {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
     {id: 'book-5', author: 'George Orwell', title: '1984'},
     {id: 'book-6', author: 'Jane Austen', title: 'Pride and Prejudice'},
     {id: 'book-7', author: 'Marcus Aurelius', title: 'Meditations'},
@@ -1140,12 +1147,12 @@ function SelectExample() {
 
 ## Virtualizing items with react-virtual
 
-This example uses [react-virtual][react-virtual-github] to render a window of
-a 1,000-book list. Import `useVirtual` and `defaultRangeExtractor` from
+This example uses [react-virtual][react-virtual-github] to render a window of a
+1,000-book list. Import `useVirtual` and `defaultRangeExtractor` from
 `react-virtual`. The example adds the highlighted option to the rendered range
-so `aria-activedescendant` still identifies it when you scroll past it. Downshift
-handles keyboard scrolling. Each option exposes its position and the size of
-the list to assistive technology.
+so `aria-activedescendant` still identifies it when you scroll past it.
+Downshift handles keyboard scrolling. Each option exposes its position and the
+size of the list to assistive technology.
 
 [CodeSandbox for virtualized list example][code-sandbox-react-virtual].
 
@@ -1277,11 +1284,12 @@ page][migration-guide-v7].
 
 ## Other usage examples
 
-For options loaded from a GraphQL API, see the [Apollo select][code-sandbox-apollo].
-Browse the [examples catalog][examples-code-sandbox] for more recipes.
+For options loaded from a GraphQL API, see the [Apollo
+select][code-sandbox-apollo]. Browse the [examples
+catalog][examples-code-sandbox] for more recipes.
 
 [select-aria]:
-  https://w3c.github.io/aria-practices/examples/combobox/combobox-select-only.html
+  https://www.w3.org/WAI/ARIA/apg/example-index/combobox/combobox-select-only.html
 [use-select-github]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect
 [code-sandbox-disabled-options]:
@@ -1305,7 +1313,7 @@ Browse the [examples catalog][examples-code-sandbox] for more recipes.
 [code-sandbox-react-virtual]:
   https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Freact-virtual.js&moduleview=1
 [code-sandbox-select-tag-group]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Ftag-group-multiple-selection.js
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Ftag-group-multiple-selection.js&moduleview=1
 [examples-code-sandbox]:
   https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Findex.js&moduleview=1
 [react-virtual-github]: https://github.com/tannerlinsley/react-virtual
