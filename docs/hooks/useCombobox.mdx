@@ -678,6 +678,94 @@ useCombobox({
 Try the [select inside a popover](/use-select#outside-dismissal) to compare an
 outside click with Tab.
 
+## Customizing handlers
+
+Handlers you pass to the prop getters run before Downshift's own. To skip
+Downshift's handler for an event, set
+`event.nativeEvent.preventDownshiftDefault` to `true`. See [customizing
+handlers][use-combobox-customizing-handlers] in the API reference.
+
+### Keep native Home and End
+
+Type `war` and press Arrow Down to highlight _War and Peace_. Press Shift+Home:
+the browser selects `war` and the highlight clears.
+
+While the menu is open, Downshift uses Home and End to highlight the first and
+last book, so the browser doesn't handle them. For example, Shift+Home and
+Shift+End don't select text, and on Windows and Linux Home and End don't move
+the caret. The `onKeyDown` handler below skips Downshift's handler for these
+keys and clears the highlight, since the user is editing text again. A
+`stateReducer` can't do this, because Downshift calls `preventDefault()` on the
+key before the reducer runs.
+
+To keep Home and End for the list and only let the browser select text, skip
+Downshift's handler only when `event.shiftKey` is true.
+
+[Open the native Home and End example in
+CodeSandbox][code-sandbox-native-home-end].
+
+```jsx live noInline
+const books = ['To Kill a Mockingbird', 'War and Peace', 'The Idiot']
+
+function BookCombobox() {
+  const [items, setItems] = React.useState(books)
+  const {
+    isOpen,
+    highlightedIndex,
+    getLabelProps,
+    getInputProps,
+    getMenuProps,
+    getItemProps,
+    setHighlightedIndex,
+  } = useCombobox({
+    items,
+    onInputValueChange({inputValue}) {
+      const query = inputValue.toLowerCase()
+      setItems(books.filter(book => book.toLowerCase().includes(query)))
+    },
+  })
+
+  return (
+    <div className="w-72">
+      <label className="block" {...getLabelProps()}>
+        Search books
+      </label>
+      <input
+        className="w-full border rounded p-1 text-left"
+        {...getInputProps({
+          onKeyDown(event) {
+            if (event.key === 'Home' || event.key === 'End') {
+              // Let the browser handle the key, so Shift+Home selects text.
+              event.nativeEvent.preventDownshiftDefault = true
+              // The user is editing text again, so clear the highlight.
+              setHighlightedIndex(-1)
+            }
+          },
+        })}
+      />
+      <ul
+        className="absolute w-72 bg-white dark:bg-zinc-900 shadow-md p-0 z-10"
+        {...getMenuProps()}
+        hidden={!isOpen}
+      >
+        {isOpen &&
+          items.map((item, index) => (
+            <li
+              key={item}
+              className={highlightedIndex === index ? 'underline' : ''}
+              {...getItemProps({item, index})}
+            >
+              {item}
+            </li>
+          ))}
+      </ul>
+    </div>
+  )
+}
+
+render(<BookCombobox />)
+```
+
 ## Custom window
 
 When using _useCombobox_ in an **iframe** or in any other scenario that uses a
@@ -1429,6 +1517,10 @@ catalog][examples-code-sandbox] for more recipes.
   https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fcontrolling-state.js&moduleview=1
 [code-sandbox-state-reducer]:
   https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fstate-reducer.js&moduleview=1
+[code-sandbox-native-home-end]:
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fnative-home-end.js&moduleview=1
+[use-combobox-customizing-handlers]:
+  https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#customizing-handlers
 [code-sandbox-custom-window]:
   https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fiframe.js&moduleview=1
 [code-sandbox-basic-multiple-selection]:
