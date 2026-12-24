@@ -21,7 +21,7 @@ import {
   ListItemText,
 } from '@material-ui/core'
 import Frame, {useFrame} from 'react-frame-component'
-import {defaultRangeExtractor, useVirtual} from 'react-virtual'
+import {defaultRangeExtractor, useVirtualizer} from '@tanstack/react-virtual'
 
 function FrameStyles() {
   const {document: frameDocument} = useFrame()
@@ -63,7 +63,7 @@ const ReactLiveScope = {
   FrameStyles,
   useFrame,
   defaultRangeExtractor,
-  useVirtual,
+  useVirtualizer,
   ...React,
 }
 export default ReactLiveScope

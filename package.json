@@ -23,6 +23,7 @@
     "@material-ui/icons": "^4.11.3",
     "@mdx-js/mdx": "^1.6.22",
     "@mdx-js/react": "^1.6.22",
+    "@tanstack/react-virtual": "^3.15.4",
     "clsx": "^1.1.1",
     "downshift": "9.5.0",
     "mdx-embed": "^1.1.2",
@@ -31,7 +32,6 @@
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
     "react-frame-component": "^5.2.3",
-    "react-virtual": "^2.10.4",
     "tailwindcss": "3.4.19"
   },
   "devDependencies": {
