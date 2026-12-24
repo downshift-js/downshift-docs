@@ -7,7 +7,10 @@ slug: /use-tag-group
 # useTagGroup
 
 `useTagGroup` lets people move between tags with the arrow keys and remove them
-with the keyboard or a remove button.
+with the keyboard or a remove button. Use it on its own, or with
+[useCombobox](/use-combobox#multiple-selection-with-tag-group) and
+[useSelect](/use-select#multiple-selection-with-tag-group) to show the selected
+items of a multiple selection dropdown.
 
 ## Quickstart
 
@@ -18,21 +21,27 @@ import {useTagGroup} from 'downshift'
 const fruits = ['Apple', 'Apricot', 'Banana']
 
 export default function FruitTags() {
-  const {items, getTagGroupProps, getTagProps, getTagRemoveProps} = useTagGroup(
-    {initialItems: fruits},
-  )
+  const {
+    items,
+    getTagGroupProps,
+    getTagProps,
+    getTagCellProps,
+    getTagRemoveProps,
+  } = useTagGroup({initialItems: fruits})
 
   return (
     <div {...getTagGroupProps({'aria-label': 'Selected fruit'})}>
       {items.map((fruit, index) => (
         <span key={fruit} {...getTagProps({index, 'aria-label': fruit})}>
-          {fruit}
-          <button
-            type="button"
-            {...getTagRemoveProps({index, 'aria-label': 'Remove'})}
-          >
-            ×
-          </button>
+          <span {...getTagCellProps()}>
+            {fruit}
+            <button
+              type="button"
+              {...getTagRemoveProps({index, 'aria-label': 'Remove'})}
+            >
+              ×
+            </button>
+          </span>
         </span>
       ))}
     </div>
@@ -43,6 +52,99 @@ export default function FruitTags() {
 Tab to the first tag, press Arrow Right to focus Apricot, then press Delete to
 remove it.
 
+## Selectable tags
+
+`useTagGroup` does not select tags, but it leaves the click and key handlers of
+each tag to you. In the example below, we use:
+
+- **aria-selected** on each tag and **aria-multiselectable** on the tag group,
+  so that screen readers announce the selection.
+- **onClick** and **onKeyDown** on each tag, to toggle its selection with a
+  click, Enter or Space.
+- **stateReducer** to ignore Delete and Backspace, so that the tags cannot be
+  removed.
+
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseTagGroup%2Fselectable-tags.js&moduleview=1"
+function SelectableTagsExample() {
+  const genres = ['Fiction', 'Mystery', 'Romance', 'History', 'Poetry']
+
+  function SelectableTags() {
+    const [selectedGenres, setSelectedGenres] = React.useState([])
+    const {getTagProps, getTagCellProps, getTagGroupProps, items} = useTagGroup(
+      {
+        initialItems: genres,
+        stateReducer(state, {type, changes}) {
+          switch (type) {
+            case useTagGroup.stateChangeTypes.TagGroupKeyDownDelete:
+            case useTagGroup.stateChangeTypes.TagGroupKeyDownBackspace:
+              return state
+            default:
+              return changes
+          }
+        },
+      },
+    )
+
+    function toggleGenre(genre) {
+      setSelectedGenres(selected =>
+        selected.includes(genre)
+          ? selected.filter(item => item !== genre)
+          : [...selected, genre],
+      )
+    }
+
+    return (
+      <div>
+        <div
+          {...getTagGroupProps({
+            'aria-label': 'Genres',
+            'aria-multiselectable': true,
+          })}
+          className="inline-flex gap-2 items-center flex-wrap p-1.5"
+        >
+          {items.map((genre, index) => {
+            const selected = selectedGenres.includes(genre)
+
+            return (
+              <span
+                className={cx(
+                  'border px-1.5 mx-0.5 rounded-[10px] cursor-default focus:!outline focus:!outline-2 focus:outline-offset-2 focus:!outline-blue-700 dark:focus:!outline-blue-400',
+                  selected
+                    ? 'border-blue-700 bg-blue-700 text-white'
+                    : 'border-gray-500 bg-gray-200 text-gray-900',
+                )}
+                key={genre}
+                {...getTagProps({
+                  index,
+                  'aria-selected': selected,
+                  onClick: () => {
+                    toggleGenre(genre)
+                  },
+                  onKeyDown: event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      toggleGenre(genre)
+                    }
+                  },
+                })}
+              >
+                <span {...getTagCellProps()}>{genre}</span>
+              </span>
+            )
+          })}
+        </div>
+        <p>
+          Selected:{' '}
+          {selectedGenres.length > 0 ? selectedGenres.join(', ') : 'none'}
+        </p>
+      </div>
+    )
+  }
+
+  return <SelectableTags />
+}
+```
+
 <span id="basic-usage" />
 
 ## Using object items
@@ -50,9 +152,7 @@ remove it.
 The book example uses each title as the tag's label and calls `addItem` to put a
 book back in the group.
 
-[Open the book example in CodeSandbox][code-sandbox-basic-usage].
-
-```jsx live
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseTagGroup%2Fbasic-usage.js&moduleview=1"
 function TagGroupExample() {
   const books = [
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
@@ -77,10 +177,10 @@ function TagGroupExample() {
     const {
       addItem,
       getTagProps,
+      getTagCellProps,
       getTagRemoveProps,
       getTagGroupProps,
       items,
-      activeIndex,
     } = useTagGroup({initialItems})
     const itemsToAdd = books.filter(book => !items.includes(book))
 
@@ -92,20 +192,20 @@ function TagGroupExample() {
         >
           {items.map((item, index) => (
             <span
-              className={`${
-                index === activeIndex ? 'italic' : ''
-              } border border-green-800 bg-green-600 px-1.5 mx-0.5 rounded-[10px] cursor-default hover:opacity-50 focus:bg-red-600 focus:border-red-800`}
+              className="border border-gray-500 bg-gray-200 text-gray-900 px-1.5 mx-0.5 rounded-[10px] cursor-default focus:!outline focus:!outline-2 focus:outline-offset-2 focus:!outline-blue-700 dark:focus:!outline-blue-400"
               key={item.id}
               {...getTagProps({index, 'aria-label': item.title})}
             >
-              {item.title}
-              <button
-                className="p-1 cursor-pointer border-0 bg-transparent"
-                type="button"
-                {...getTagRemoveProps({index, 'aria-label': 'remove'})}
-              >
-                &#10005;
-              </button>
+              <span {...getTagCellProps()}>
+                {item.title}
+                <button
+                  className="px-1 py-0 cursor-pointer border-0 bg-transparent"
+                  type="button"
+                  {...getTagRemoveProps({index, 'aria-label': 'remove'})}
+                >
+                  &#10005;
+                </button>
+              </span>
             </span>
           ))}
         </div>
@@ -127,21 +227,522 @@ function TagGroupExample() {
 }
 ```
 
+## Disabled tags
+
+Pass **isItemDisabled** to keep a tag in the group. A disabled tag cannot be
+focused, clicked or removed, the arrow keys skip it, and both the tag and its
+remove button get `aria-disabled="true"`. Below, _War and Peace_ is required.
+
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseTagGroup%2Fdisabled-tags.js&moduleview=1"
+function DisabledTagsExample() {
+  const books = [
+    {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
+    {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
+    {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
+    {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
+    {id: 'book-5', author: 'George Orwell', title: '1984'},
+  ]
+
+  function isBookRequired(book) {
+    return book.id === 'book-2'
+  }
+
+  function DisabledTags() {
+    const {
+      getTagProps,
+      getTagCellProps,
+      getTagRemoveProps,
+      getTagGroupProps,
+      items,
+    } = useTagGroup({initialItems: books, isItemDisabled: isBookRequired})
+
+    return (
+      <div
+        {...getTagGroupProps({'aria-label': 'Selected books'})}
+        className="inline-flex gap-2 items-center flex-wrap p-1.5"
+      >
+        {items.map((item, index) => {
+          const disabled = isBookRequired(item)
+
+          return (
+            <span
+              className={cx(
+                'border border-gray-500 bg-gray-200 px-1.5 mx-0.5 rounded-[10px] cursor-default focus:!outline focus:!outline-2 focus:outline-offset-2 focus:!outline-blue-700 dark:focus:!outline-blue-400',
+                disabled ? 'border-dashed text-gray-600' : 'text-gray-900',
+              )}
+              key={item.id}
+              {...getTagProps({index, 'aria-label': item.title})}
+            >
+              <span {...getTagCellProps()}>
+                {item.title}
+                {disabled && ' (required)'}
+                <button
+                  className="px-1 py-0 cursor-pointer border-0 bg-transparent"
+                  type="button"
+                  {...getTagRemoveProps({index, 'aria-label': 'remove'})}
+                >
+                  &#10005;
+                </button>
+              </span>
+            </span>
+          )
+        })}
+      </div>
+    )
+  }
+
+  return <DisabledTags />
+}
+```
+
+## Actions on tags
+
+Pass **onClick** and **onKeyDown** to **getTagProps** to run an action on a tag,
+such as showing its details. The remove button stops its click from reaching the
+tag, so removing a tag does not run the action. Click a tag or press Enter on it
+to see its author.
+
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseTagGroup%2Ftag-actions.js&moduleview=1"
+function TagActionsExample() {
+  const books = [
+    {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
+    {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
+    {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
+    {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
+    {id: 'book-5', author: 'George Orwell', title: '1984'},
+  ]
+
+  function showDetails(book) {
+    alert(`${book.title} by ${book.author}`)
+  }
+
+  function TagActions() {
+    const {
+      getTagProps,
+      getTagCellProps,
+      getTagRemoveProps,
+      getTagGroupProps,
+      items,
+    } = useTagGroup({initialItems: books})
+
+    return (
+      <div
+        {...getTagGroupProps({'aria-label': 'Selected books'})}
+        className="inline-flex gap-2 items-center flex-wrap p-1.5"
+      >
+        {items.map((item, index) => (
+          <span
+            className="border border-gray-500 bg-gray-200 text-gray-900 px-1.5 mx-0.5 rounded-[10px] cursor-default focus:!outline focus:!outline-2 focus:outline-offset-2 focus:!outline-blue-700 dark:focus:!outline-blue-400"
+            key={item.id}
+            {...getTagProps({
+              index,
+              'aria-label': item.title,
+              onClick: () => {
+                showDetails(item)
+              },
+              onKeyDown: event => {
+                if (event.key === 'Enter') {
+                  showDetails(item)
+                }
+              },
+            })}
+          >
+            <span {...getTagCellProps()}>
+              {item.title}
+              <button
+                className="px-1 py-0 cursor-pointer border-0 bg-transparent"
+                type="button"
+                {...getTagRemoveProps({index, 'aria-label': 'remove'})}
+              >
+                &#10005;
+              </button>
+            </span>
+          </span>
+        ))}
+      </div>
+    )
+  }
+
+  return <TagActions />
+}
+```
+
+## Controlling state
+
+To change the tags from outside the hook, control **items** and update them in
+**onItemsChange**. The **Remove all** button below sets them to an empty array.
+
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseTagGroup%2Fcontrolling-state.js&moduleview=1"
+function ControlledTagGroupExample() {
+  const books = [
+    {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
+    {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
+    {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
+    {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
+    {id: 'book-5', author: 'George Orwell', title: '1984'},
+  ]
+
+  function ControlledTagGroup() {
+    const [items, setItems] = React.useState(books)
+    const {
+      addItem,
+      getTagProps,
+      getTagCellProps,
+      getTagRemoveProps,
+      getTagGroupProps,
+    } = useTagGroup({
+      items,
+      onItemsChange: ({items}) => {
+        setItems(items)
+      },
+    })
+    const itemsToAdd = books.filter(book => !items.includes(book))
+
+    return (
+      <div>
+        <div
+          {...getTagGroupProps({'aria-label': 'Selected books'})}
+          className="inline-flex gap-2 items-center flex-wrap p-1.5"
+        >
+          {items.map((item, index) => (
+            <span
+              className="border border-gray-500 bg-gray-200 text-gray-900 px-1.5 mx-0.5 rounded-[10px] cursor-default focus:!outline focus:!outline-2 focus:outline-offset-2 focus:!outline-blue-700 dark:focus:!outline-blue-400"
+              key={item.id}
+              {...getTagProps({index, 'aria-label': item.title})}
+            >
+              <span {...getTagCellProps()}>
+                {item.title}
+                <button
+                  className="px-1 py-0 cursor-pointer border-0 bg-transparent"
+                  type="button"
+                  {...getTagRemoveProps({index, 'aria-label': 'remove'})}
+                >
+                  &#10005;
+                </button>
+              </span>
+            </span>
+          ))}
+        </div>
+        <button
+          type="button"
+          disabled={items.length === 0}
+          onClick={() => setItems([])}
+        >
+          Remove all
+        </button>
+        <div>Add more items:</div>
+        <ul>
+          {itemsToAdd.map(item => (
+            <li key={item.id}>
+              <button type="button" onClick={() => addItem(item)}>
+                {item.title}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
+  return <ControlledTagGroup />
+}
+```
+
+## Handling keys in an input next to the tag group
+
+`useTagGroup` handles keys only on its tags. To reach the tags from the input of
+a combobox, handle the keys in the input's **onKeyDown**, and only when the
+caret is at the start of the input, so that the keys still edit the text. In the
+example below:
+
+- **Backspace** in the empty input removes the last tag with **removeItem**.
+- **Arrow Left** in the empty input makes the last tag active with
+  **setActiveIndex** and focuses it.
+- **Arrow Right** on the last tag focuses the input instead of wrapping around
+  to the first tag. Setting `event.nativeEvent.preventDownshiftDefault` skips
+  the default handler of the tag group.
+
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseTagGroup%2Finput-keys.js&moduleview=1"
+function InputKeysExample() {
+  const books = [
+    {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
+    {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
+    {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
+    {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
+    {id: 'book-5', author: 'George Orwell', title: '1984'},
+    {id: 'book-6', author: 'Jane Austen', title: 'Pride and Prejudice'},
+    {id: 'book-7', author: 'Marcus Aurelius', title: 'Meditations'},
+  ]
+
+  function hasNoModifier(event) {
+    return !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
+  }
+
+  function isCaretAtStart(event) {
+    const {selectionStart, selectionEnd} = event.currentTarget
+
+    return selectionStart === 0 && selectionEnd === 0 && hasNoModifier(event)
+  }
+
+  function ComboBox() {
+    const [inputValue, setInputValue] = React.useState('')
+    const tagRefs = React.useRef([])
+    const inputRef = React.useRef(null)
+    const {
+      addItem,
+      removeItem,
+      setActiveIndex,
+      getTagProps,
+      getTagCellProps,
+      getTagRemoveProps,
+      getTagGroupProps,
+      items,
+    } = useTagGroup({initialItems: books.slice(0, 2)})
+    const query = inputValue.toLowerCase()
+    const itemsToAdd = books.filter(
+      book =>
+        !items.includes(book) &&
+        (book.title.toLowerCase().includes(query) ||
+          book.author.toLowerCase().includes(query)),
+    )
+    const {
+      isOpen,
+      getToggleButtonProps,
+      getLabelProps,
+      getMenuProps,
+      getInputProps,
+      highlightedIndex,
+      getItemProps,
+    } = useCombobox({
+      items: itemsToAdd,
+      inputValue,
+      onInputValueChange: ({inputValue}) => {
+        setInputValue(inputValue)
+      },
+      onSelectedItemChange({selectedItem}) {
+        if (selectedItem) {
+          addItem(selectedItem)
+        }
+      },
+      selectedItem: null,
+      itemToString(item) {
+        return item ? item.title : ''
+      },
+      stateReducer(state, {changes, type}) {
+        if (type === useCombobox.stateChangeTypes.InputBlur) {
+          return {
+            ...changes,
+            selectedItem: state.selectedItem,
+            inputValue: state.inputValue,
+          }
+        }
+        if (changes.selectedItem) {
+          const hasMoreBooks = items.length + 1 < books.length
+          return {
+            ...changes,
+            inputValue: '',
+            isOpen: hasMoreBooks,
+            highlightedIndex: hasMoreBooks ? 0 : -1,
+          }
+        }
+        return changes
+      },
+    })
+
+    return (
+      <div className="w-[592px]">
+        <div className="flex flex-col gap-1">
+          <label className="w-fit" {...getLabelProps()}>
+            Favorite books:
+          </label>
+          <div className="relative shadow-sm bg-white dark:bg-zinc-900 p-1.5 pr-8 focus-within:ring-2 focus-within:ring-blue-700 dark:focus-within:ring-blue-400">
+            <div
+              {...getTagGroupProps({
+                'aria-label': 'Selected books',
+                onKeyDown: event => {
+                  if (
+                    event.key === 'ArrowRight' &&
+                    event.target === tagRefs.current[items.length - 1] &&
+                    hasNoModifier(event)
+                  ) {
+                    event.nativeEvent.preventDownshiftDefault = true
+                    event.preventDefault()
+                    inputRef.current.focus()
+                  }
+                },
+              })}
+              className="relative z-10 inline pointer-events-none"
+            >
+              {items.map((item, index) => (
+                <span
+                  className="border border-gray-500 bg-gray-200 text-gray-900 inline-block align-middle px-1.5 my-0.5 mr-2 rounded-[10px] cursor-default pointer-events-auto focus:!outline focus:!outline-2 focus:outline-offset-2 focus:!outline-blue-700 dark:focus:!outline-blue-400"
+                  key={item.id}
+                  {...getTagProps({
+                    index,
+                    'aria-label': item.title,
+                    ref: node => {
+                      tagRefs.current[index] = node
+                    },
+                  })}
+                >
+                  <span {...getTagCellProps()}>
+                    {item.title}
+                    <button
+                      type="button"
+                      className="px-1 py-0 cursor-pointer border-0 bg-transparent"
+                      {...getTagRemoveProps({index, 'aria-label': 'remove'})}
+                    >
+                      &#10005;
+                    </button>
+                  </span>
+                </span>
+              ))}
+            </div>
+            <input
+              placeholder="Choose books"
+              className="relative z-10 inline-block align-middle w-48 my-0.5 py-px bg-transparent outline-none"
+              {...getInputProps({
+                ref: inputRef,
+                onKeyDown: event => {
+                  if (!isCaretAtStart(event) || items.length === 0) {
+                    return
+                  }
+
+                  const lastIndex = items.length - 1
+
+                  if (event.key === 'Backspace') {
+                    removeItem(lastIndex)
+                  } else if (event.key === 'ArrowLeft') {
+                    setActiveIndex(lastIndex)
+                    tagRefs.current[lastIndex].focus()
+                  }
+                },
+              })}
+            />
+            <button
+              aria-label="toggle menu"
+              className="absolute inset-0 w-full h-full flex items-center justify-end px-2 border-0 bg-transparent outline-none cursor-pointer"
+              type="button"
+              {...getToggleButtonProps({
+                // Keep the focus in the input, or wherever it is: the menu
+                // moves it to the input when it opens.
+                onMouseDown: event => {
+                  event.preventDefault()
+                },
+              })}
+            >
+              <span aria-hidden="true">
+                {isOpen ? <>&#8593;</> : <>&#8595;</>}
+              </span>
+            </button>
+          </div>
+        </div>
+        <ul
+          className="absolute w-inherit bg-white dark:bg-zinc-900 shadow-md max-h-80 overflow-scroll p-0 z-10"
+          hidden={!isOpen}
+          {...getMenuProps()}
+        >
+          {isOpen &&
+            itemsToAdd.map((item, index) => (
+              <li
+                className={cx(
+                  highlightedIndex === index &&
+                    'bg-blue-300 !text-black dark:bg-sky-700 dark:!text-white',
+                  'py-2 px-3 shadow-sm flex flex-col text-zinc-900 dark:text-zinc-100',
+                )}
+                key={item.id}
+                {...getItemProps({item, index})}
+              >
+                <span>{item.title}</span>
+                <span className="text-sm text-zinc-600 dark:text-zinc-300">
+                  {item.author}
+                </span>
+              </li>
+            ))}
+        </ul>
+      </div>
+    )
+  }
+
+  return <ComboBox />
+}
+```
+
+## Keyboard interactions
+
+The tag group handles these keys when they are pressed on a tag, without `Alt`,
+`Ctrl`, `Meta` (`Cmd`) or `Shift`:
+
+| Key                   | Behaviour                                                                                                                                                                  |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Arrow Left`          | Moves focus to the previous tag that is not disabled. From the first tag, it moves to the last one.                                                                        |
+| `Arrow Right`         | Moves focus to the next tag that is not disabled. From the last tag, it moves to the first one.                                                                            |
+| `Delete`, `Backspace` | Removes the focused tag and focuses the next tag that is not disabled, or the previous one if there is none after it. When no tag is left to focus, the tag group gets it. |
+
+Only the active tag is in the tab order, so `Tab` moves focus into the tag group
+and out of it in one step. A click on a tag makes it the active tag and focuses
+it. A click on a remove button removes its tag.
+
+## Accessibility
+
+- The tag group has the `grid` role, each tag is a `row`, and the element that
+  gets the props of **getTagCellProps** is its `gridcell`. A grid, and not a
+  listbox, because a tag contains a remove button, and a listbox option cannot
+  contain interactive elements.
+- Give the tag group an accessible name with `aria-label`, or with
+  `aria-labelledby` and the id of a visible label.
+- The tag group is a polite live region for additions, so screen readers
+  announce the tags that are added.
+- Each tag is described by **removeElementDescription**, which tells screen
+  reader users how to remove it.
+- The remove button is labelled by its own `aria-label` followed by the tag's
+  label, for example "remove 1984", and stays out of the tab order.
+
 ## Props used in examples
 
-| Returned prop       | Element    | Purpose                                           |
-| ------------------- | ---------- | ------------------------------------------------- |
-| `getTagGroupProps`  | `<div>`    | Labels the group and handles keyboard navigation. |
-| `getTagProps`       | `<span>`   | Makes the tag at `index` focusable by the hook.   |
-| `getTagRemoveProps` | `<button>` | Removes the tag at `index`.                       |
-| `items`             |            | The items to render as tags.                      |
-| `activeIndex`       |            | Index of the active tag.                          |
-| `addItem`           |            | Adds an item to the group.                        |
+| Returned prop       | Element    | Purpose                                                  |
+| ------------------- | ---------- | -------------------------------------------------------- |
+| `getTagGroupProps`  | `<div>`    | Labels the group and handles keyboard navigation.        |
+| `getTagProps`       | `<span>`   | Makes the tag at `index` focusable by the hook.          |
+| `getTagCellProps`   | `<span>`   | Wraps the content of a tag, including its remove button. |
+| `getTagRemoveProps` | `<button>` | Removes the tag at `index`.                              |
+| `items`             |            | The items to render as tags.                             |
+| `addItem`           |            | Adds an item to the group.                               |
+| `removeItem`        |            | Removes the item at an index.                            |
+| `setActiveIndex`    |            | Makes the tag at an index active, unless it is disabled. |
 
 See the [useTagGroup API reference][use-tag-group-github] for all props and
 return values.
 
+## Migrating from useMultipleSelection
+
+`useMultipleSelection` was removed in v10, and `useTagGroup` replaces it:
+
+- **items**, **initialItems** and **onItemsChange** replace **selectedItems**,
+  **initialSelectedItems** and **onSelectedItemsChange**.
+- **getTagGroupProps**, **getTagProps**, **getTagCellProps** and
+  **getTagRemoveProps** replace **getSelectedItemProps** and your own remove
+  button handler.
+- **addItem(item)** and **removeItem(index)** replace **addSelectedItem** and
+  **removeSelectedItem(item)**.
+- **getDropdownProps** has no replacement. Handle its keys in the input, as
+  [Handling keys in an input next to the tag group](#handling-keys-in-an-input-next-to-the-tag-group)
+  shows.
+
+The [v10 migration guide][migration-guide-v10] maps every prop, returned value,
+state change type and TypeScript type.
+
+## Other usage examples
+
+To create items that are not in the list, see the [creatable picker
+example][code-sandbox-create-items]. Browse the [examples
+catalog][examples-code-sandbox] for more recipes.
+
 [use-tag-group-github]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/useTagGroup
-[code-sandbox-basic-usage]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseTagGroup%2Fbasic-usage.js&moduleview=1
+[migration-guide-v10]:
+  https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V10.md#usemultipleselection-is-removed
+[code-sandbox-create-items]:
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseTagGroup%2Fcreate-items.js&moduleview=1
+[examples-code-sandbox]:
+  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Findex.js&moduleview=1

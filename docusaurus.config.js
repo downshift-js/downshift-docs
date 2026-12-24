@@ -74,6 +74,10 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
+      // Show the result of a live code block above its editor.
+      liveCodeBlock: {
+        playgroundPosition: 'top',
+      },
       navbar: {
         title: 'Downshift',
         logo: {

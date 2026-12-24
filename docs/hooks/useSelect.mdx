@@ -57,9 +57,7 @@ select it.
 When each item is a book, pass `itemToString` so typing a title moves the
 highlight to that book. The button displays the selected book's title.
 
-[Open the book example in CodeSandbox][code-sandbox-basic-usage].
-
-```jsx live
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Fbasic-usage.js&moduleview=1"
 function SelectExample() {
   const books = [
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
@@ -98,14 +96,16 @@ function SelectExample() {
     return (
       <div>
         <div className="w-72 flex flex-col gap-1">
-          <label {...getLabelProps()}>Choose your favorite book:</label>
+          <label {...getLabelProps()}>Favorite book:</label>
           <button
             type="button"
             className="p-2 bg-white dark:bg-zinc-900 flex justify-between cursor-pointer"
             {...getToggleButtonProps()}
           >
-            <span>{selectedItem ? selectedItem.title : 'Best book ever'}</span>
-            <span className="px-2">{isOpen ? <>&#8593;</> : <>&#8595;</>}</span>
+            <span>{selectedItem ? selectedItem.title : 'Choose a book'}</span>
+            <span aria-hidden="true" className="px-2">
+              {isOpen ? <>&#8593;</> : <>&#8595;</>}
+            </span>
           </button>
         </div>
         <ul
@@ -158,21 +158,34 @@ values.
 
 ## Disabled options
 
-Open the list and use the arrow keys to move from _Piranesi_ to _Middlemarch_.
-_War and Peace_ is on loan, so the highlight skips it and clicking it leaves the
-selection unchanged. Pass `isItemDisabled` to `useSelect`. `getItemProps` then
-sets `aria-disabled` on the option and handles the interaction. The visible “on
-loan” text explains why the book is unavailable.
+Open the list and use the arrow keys to move from _To Kill a Mockingbird_ to
+_The Idiot_. _War and Peace_ is on loan, so the highlight skips it and clicking
+it leaves the selection unchanged. Pass `isItemDisabled` to `useSelect`.
+`getItemProps` then sets `aria-disabled` on the option and handles the
+interaction. The visible “on loan” text explains why the book is unavailable.
 
-[Open the disabled options example in
-CodeSandbox][code-sandbox-disabled-options].
-
-```jsx live noInline
+```jsx live noInline codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Fdisabled-options.js&moduleview=1"
 const books = [
-  {title: 'Piranesi', onLoan: false},
-  {title: 'War and Peace', onLoan: true},
-  {title: 'Middlemarch', onLoan: false},
+  {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
+  {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
+  {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
+  {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
+  {id: 'book-5', author: 'George Orwell', title: '1984'},
+  {id: 'book-6', author: 'Jane Austen', title: 'Pride and Prejudice'},
+  {id: 'book-7', author: 'Marcus Aurelius', title: 'Meditations'},
+  {
+    id: 'book-8',
+    author: 'Fyodor Dostoevsky',
+    title: 'The Brothers Karamazov',
+  },
+  {id: 'book-9', author: 'Lev Tolstoy', title: 'Anna Karenina'},
+  {id: 'book-10', author: 'Fyodor Dostoevsky', title: 'Crime and Punishment'},
 ]
+
+// War and Peace is on loan, so it cannot be chosen.
+function isOnLoan(book) {
+  return book.id === 'book-2'
+}
 
 function AvailableBookSelect() {
   const {
@@ -186,32 +199,52 @@ function AvailableBookSelect() {
   } = useSelect({
     items: books,
     itemToString: book => (book ? book.title : ''),
-    isItemDisabled: book => book.onLoan,
+    isItemDisabled: isOnLoan,
   })
 
   return (
     <div>
-      <label {...getLabelProps()}>Choose a book to borrow</label>
-      <button
-        type="button"
-        className="block border rounded px-2"
-        {...getToggleButtonProps()}
+      <div className="w-72 flex flex-col gap-1">
+        <label {...getLabelProps()}>Favorite book:</label>
+        <button
+          type="button"
+          className="p-2 bg-white dark:bg-zinc-900 flex justify-between cursor-pointer"
+          {...getToggleButtonProps()}
+        >
+          <span>{selectedItem ? selectedItem.title : 'Choose a book'}</span>
+          <span aria-hidden="true" className="px-2">
+            {isOpen ? <>&#8593;</> : <>&#8595;</>}
+          </span>
+        </button>
+      </div>
+      <ul
+        className="absolute w-72 bg-white dark:bg-zinc-900 shadow-md max-h-80 overflow-scroll p-0 z-10"
+        hidden={!isOpen}
+        {...getMenuProps()}
       >
-        {selectedItem ? selectedItem.title : 'Select a book'}
-      </button>
-      <ul {...getMenuProps()} hidden={!isOpen}>
         {isOpen &&
-          books.map((book, index) => (
+          books.map((item, index) => (
             <li
-              key={book.title}
               className={cx(
-                highlightedIndex === index && 'underline',
-                book.onLoan && 'italic cursor-not-allowed',
+                highlightedIndex === index &&
+                  'bg-blue-300 !text-black dark:bg-sky-700 dark:!text-white',
+                selectedItem === item &&
+                  'font-bold !text-black dark:!text-white',
+                isOnLoan(item)
+                  ? 'cursor-not-allowed text-zinc-600 dark:text-zinc-400'
+                  : 'text-zinc-900 dark:text-zinc-100',
+                'py-2 px-3 shadow-sm flex flex-col',
               )}
-              {...getItemProps({item: book, index})}
+              key={item.id}
+              {...getItemProps({item, index})}
             >
-              {book.title}
-              {book.onLoan && ' (on loan)'}
+              <span>
+                {item.title}
+                {isOnLoan(item) && ' (on loan)'}
+              </span>
+              <span className="text-sm text-zinc-600 dark:text-zinc-300">
+                {item.author}
+              </span>
             </li>
           ))}
       </ul>
@@ -252,11 +285,9 @@ title to find it. The button also uses that function to display the selected
 book. In v9, custom live region messages are opt-in. To announce a custom
 selection message, pass `getA11yStatusMessage` to `useSelect`.
 
-[CodeSandbox for MaterialUI usage example][code-sandbox-material-ui-usage].
-
 <MaterialUITheme>
 
-```jsx live
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Fmaterial-ui%2Findex.js&moduleview=1"
 function SelectExample() {
   const books = [
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
@@ -297,7 +328,7 @@ function SelectExample() {
       <Box>
         <Box className="w-72 flex flex-col gap-1">
           <FormLabel className="w-fit" {...getLabelProps()}>
-            Choose your favorite book:
+            Favorite book:
           </FormLabel>
           <Button
             type="button"
@@ -306,7 +337,7 @@ function SelectExample() {
             className="flex !justify-between"
             {...getToggleButtonProps()}
           >
-            {selectedItem ? itemToString(selectedItem) : 'Best book ever'}
+            {selectedItem ? itemToString(selectedItem) : 'Choose a book'}
             {isOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
           </Button>
         </Box>
@@ -372,9 +403,7 @@ The example below shows how to control _selectedItem_. Both select elements
 share the same _selectedItem_ reference, and changing it in one of the dropdowns
 will update the value in the other one as well.
 
-[CodeSandbox for controlling state example][code-sandbox-controlling-state].
-
-```jsx live
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Fcontrolling-state.js&moduleview=1"
 function SelectExample() {
   const books = [
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
@@ -420,8 +449,10 @@ function SelectExample() {
             className="p-2 bg-white dark:bg-zinc-900 flex justify-between cursor-pointer"
             {...getToggleButtonProps()}
           >
-            <span>{selectedItem ? selectedItem.title : 'Best book ever'}</span>
-            <span className="px-2">{isOpen ? <>&#8593;</> : <>&#8595;</>}</span>
+            <span>{selectedItem ? selectedItem.title : 'Choose a book'}</span>
+            <span aria-hidden="true" className="px-2">
+              {isOpen ? <>&#8593;</> : <>&#8595;</>}
+            </span>
           </button>
         </div>
         <ul
@@ -489,9 +520,7 @@ This `stateReducer` uses Downshift's proposed `highlightedIndex` to select that
 match immediately. When the menu is already open, typing still highlights a
 match and Enter selects it.
 
-[Open the state reducer example in CodeSandbox][code-sandbox-state-reducer].
-
-```jsx live noInline
+```jsx live noInline codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Fstate-reducer.js&moduleview=1"
 const sortOrders = ['Newest first', 'Oldest first', 'Title']
 
 function SortOrderSelect() {
@@ -523,27 +552,36 @@ function SortOrderSelect() {
   })
 
   return (
-    <div className="w-72">
-      <label className="block" {...getLabelProps()}>
-        Sort by
-      </label>
-      <button
-        type="button"
-        className="w-full border rounded p-1 text-left"
-        {...getToggleButtonProps()}
-      >
-        {selectedItem || 'Choose a sort order'}
-      </button>
+    <div>
+      <div className="w-72 flex flex-col gap-1">
+        <label {...getLabelProps()}>Sort by:</label>
+        <button
+          type="button"
+          className="p-2 bg-white dark:bg-zinc-900 flex justify-between cursor-pointer"
+          {...getToggleButtonProps()}
+        >
+          <span>{selectedItem || 'Choose a sort order'}</span>
+          <span aria-hidden="true" className="px-2">
+            {isOpen ? <>&#8593;</> : <>&#8595;</>}
+          </span>
+        </button>
+      </div>
       <ul
-        className="absolute w-72 bg-white dark:bg-zinc-900 shadow-md p-0 z-10"
-        {...getMenuProps()}
+        className="absolute w-72 bg-white dark:bg-zinc-900 shadow-md max-h-80 overflow-scroll p-0 z-10"
         hidden={!isOpen}
+        {...getMenuProps()}
       >
         {isOpen &&
           sortOrders.map((item, index) => (
             <li
+              className={cx(
+                highlightedIndex === index &&
+                  'bg-blue-300 !text-black dark:bg-sky-700 dark:!text-white',
+                selectedItem === item &&
+                  'font-bold !text-black dark:!text-white',
+                'py-2 px-3 shadow-sm flex flex-col text-zinc-900 dark:text-zinc-100',
+              )}
               key={item}
-              className={highlightedIndex === index ? 'underline' : ''}
               {...getItemProps({item, index})}
             >
               {item}
@@ -559,7 +597,7 @@ render(<SortOrderSelect />)
 
 ### Outside dismissal
 
-Open **Book filter**, focus **Choose a book**, and press Arrow Down to highlight
+Open **Book filter**, focus **Favorite book**, and press Arrow Down to highlight
 a title. Click outside the popover to dismiss it and keep the previous
 selection. Repeat with Tab to accept the highlighted book and move to **Done**.
 
@@ -568,11 +606,24 @@ touch interaction sets `source` to `'outside'` on Downshift's `ToggleButtonBlur`
 action. The reducer lets the list close and preserves the selected book in that
 case. A blur from tabbing away uses Downshift's default changes.
 
-[Open the popover example in CodeSandbox][code-sandbox-outside-dismissal].
-
-```jsx live
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Foutside-dismissal.js&moduleview=1"
 function BookFilter() {
-  const books = ['Piranesi', 'Middlemarch', 'Persuasion']
+  const books = [
+    {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
+    {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
+    {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
+    {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
+    {id: 'book-5', author: 'George Orwell', title: '1984'},
+    {id: 'book-6', author: 'Jane Austen', title: 'Pride and Prejudice'},
+    {id: 'book-7', author: 'Marcus Aurelius', title: 'Meditations'},
+    {
+      id: 'book-8',
+      author: 'Fyodor Dostoevsky',
+      title: 'The Brothers Karamazov',
+    },
+    {id: 'book-9', author: 'Lev Tolstoy', title: 'Anna Karenina'},
+    {id: 'book-10', author: 'Fyodor Dostoevsky', title: 'Crime and Punishment'},
+  ]
   const {
     isOpen,
     selectedItem,
@@ -583,6 +634,7 @@ function BookFilter() {
     getItemProps,
   } = useSelect({
     items: books,
+    itemToString: book => (book ? book.title : ''),
     stateReducer(state, {type, source, changes}) {
       if (
         type === useSelect.stateChangeTypes.ToggleButtonBlur &&
@@ -603,29 +655,47 @@ function BookFilter() {
       >
         Book filter
       </button>
-      <p>Selected book: {selectedItem || 'None'}</p>
+      <p>Selected book: {selectedItem ? selectedItem.title : 'None'}</p>
       <div
         id="book-filter"
         popover="auto"
         className="m-auto border rounded p-4"
       >
-        <label {...getLabelProps()}>Choose a book</label>
-        <button
-          type="button"
-          className="block border rounded px-2"
-          {...getToggleButtonProps()}
+        <div className="w-72 flex flex-col gap-1">
+          <label {...getLabelProps()}>Favorite book:</label>
+          <button
+            type="button"
+            className="p-2 bg-white dark:bg-zinc-900 flex justify-between cursor-pointer"
+            {...getToggleButtonProps()}
+          >
+            <span>{selectedItem ? selectedItem.title : 'Choose a book'}</span>
+            <span aria-hidden="true" className="px-2">
+              {isOpen ? <>&#8593;</> : <>&#8595;</>}
+            </span>
+          </button>
+        </div>
+        <ul
+          className="w-72 bg-white dark:bg-zinc-900 shadow-md max-h-80 overflow-scroll p-0"
+          hidden={!isOpen}
+          {...getMenuProps()}
         >
-          {selectedItem || 'Select a book'}
-        </button>
-        <ul {...getMenuProps()} hidden={!isOpen}>
           {isOpen &&
-            books.map((book, index) => (
+            books.map((item, index) => (
               <li
-                key={book}
-                className={highlightedIndex === index ? 'underline' : ''}
-                {...getItemProps({item: book, index})}
+                className={cx(
+                  highlightedIndex === index &&
+                    'bg-blue-300 !text-black dark:bg-sky-700 dark:!text-white',
+                  selectedItem === item &&
+                    'font-bold !text-black dark:!text-white',
+                  'py-2 px-3 shadow-sm flex flex-col text-zinc-900 dark:text-zinc-100',
+                )}
+                key={item.id}
+                {...getItemProps({item, index})}
               >
-                {book}
+                <span>{item.title}</span>
+                <span className="text-sm text-zinc-600 dark:text-zinc-300">
+                  {item.author}
+                </span>
               </li>
             ))}
         </ul>
@@ -633,6 +703,7 @@ function BookFilter() {
           type="button"
           popovertarget="book-filter"
           popovertargetaction="hide"
+          className="border rounded px-2 mt-2"
         >
           Done
         </button>
@@ -651,11 +722,10 @@ _window_ for DOM related logic and working with the wrong object will make the
 hook behave unexpectedly. For example, when using **react-frame-component** to
 produce an _iframe_ container, we should pass its _window_ object to the hook as
 shown below. The playground’s `FrameStyles` component loads the docs stylesheet
-into the iframe and applies the current color theme.
+into the iframe, applies the current color theme and sizes the iframe, so that
+the open menu shows over the code.
 
-[CodeSandbox for custom window example][code-sandbox-custom-window].
-
-```jsx live
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Fiframe.js&moduleview=1"
 function SelectExample() {
   const books = [
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
@@ -696,14 +766,16 @@ function SelectExample() {
     return (
       <div>
         <div className="w-72 flex flex-col gap-1">
-          <label {...getLabelProps()}>Choose your favorite book:</label>
+          <label {...getLabelProps()}>Favorite book:</label>
           <button
             type="button"
             className="p-2 bg-white dark:bg-zinc-900 flex justify-between cursor-pointer"
             {...getToggleButtonProps()}
           >
-            <span>{selectedItem ? selectedItem.title : 'Best book ever'}</span>
-            <span className="px-2">{isOpen ? <>&#8593;</> : <>&#8595;</>}</span>
+            <span>{selectedItem ? selectedItem.title : 'Choose a book'}</span>
+            <span aria-hidden="true" className="px-2">
+              {isOpen ? <>&#8593;</> : <>&#8595;</>}
+            </span>
           </button>
         </div>
         <ul
@@ -736,7 +808,7 @@ function SelectExample() {
   }
 
   return (
-    <Frame title="Book select" className="h-60 w-full">
+    <Frame title="Book select">
       <FrameStyles />
       <Select />
     </Frame>
@@ -758,10 +830,7 @@ The listbox has `aria-multiselectable="true"`, and each option exposes its
 selection state through `aria-selected`. A decorative checkmark shows which
 books are selected.
 
-[CodeSandbox for basic multiple selection
-example][code-sandbox-basic-multiple-selection].
-
-```jsx live
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Fbasic-multiple-selection.js&moduleview=1"
 function SelectExample() {
   const books = [
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
@@ -823,20 +892,22 @@ function SelectExample() {
       },
     })
     const buttonText = selectedItems.length
-      ? `${selectedItems.length} books selected.`
-      : 'Best books ever.'
+      ? `${selectedItems.length} books selected`
+      : 'Choose books'
 
     return (
       <div>
         <div className="w-72 flex flex-col gap-1">
-          <label {...getLabelProps()}>Choose your favorite book:</label>
+          <label {...getLabelProps()}>Favorite books:</label>
           <button
             type="button"
             className="p-2 bg-white dark:bg-zinc-900 flex justify-between cursor-pointer"
             {...getToggleButtonProps()}
           >
             <span>{buttonText}</span>
-            <span className="px-2">{isOpen ? <>&#8593;</> : <>&#8595;</>}</span>
+            <span aria-hidden="true" className="px-2">
+              {isOpen ? <>&#8593;</> : <>&#8595;</>}
+            </span>
           </button>
         </div>
         <ul
@@ -893,10 +964,15 @@ In the example below, we use:
 - **onSelectedItemChange** to be able to call **addItem** from _useTagGroup_.
 - **stateReducer** to keep the next available book highlighted after selection.
   Moving focus to a tag closes the menu and preserves the selection.
+- the toggle button as the box around the tags. It covers the whole box, under
+  the tags, so a click anywhere in the box that is not on a tag focuses the
+  toggle button and toggles the menu.
+- a placeholder after the tags, which describes the toggle button with
+  **aria-describedby**, so that screen readers read it with the label.
+- a **focus-within** style on the box, to show it as active while the toggle
+  button or a tag has focus.
 
-[CodeSandbox for select with tag group example][code-sandbox-select-tag-group].
-
-```jsx live
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Ftag-group-multiple-selection.js&moduleview=1"
 function TagGroupExample() {
   const books = [
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
@@ -920,15 +996,16 @@ function TagGroupExample() {
   }
 
   const initialItems = books.slice(0, 2)
+  const placeholderId = 'tag-group-select-placeholder'
 
   function TagGroup() {
     const {
       addItem,
       getTagProps,
+      getTagCellProps,
       getTagRemoveProps,
       getTagGroupProps,
       items,
-      activeIndex,
     } = useTagGroup({initialItems})
     const itemsToAdd = books.filter(book => !items.includes(book))
     const {
@@ -964,43 +1041,54 @@ function TagGroupExample() {
     })
 
     return (
-      <div>
-        <div
-          {...getTagGroupProps({'aria-label': 'Selected books'})}
-          className="inline-flex gap-2 items-center flex-wrap p-1.5"
-        >
-          {items.map((item, index) => (
-            <span
-              className={`${
-                index === activeIndex ? 'italic' : ''
-              } border border-green-800 bg-green-600 px-1.5 mx-0.5 rounded-[10px] cursor-default hover:opacity-50 focus:bg-red-600 focus:border-red-800`}
-              key={item.id}
-              {...getTagProps({index, 'aria-label': item.title})}
+      <div className="w-[592px]">
+        <div className="flex flex-col gap-1">
+          <label className="w-fit" {...getLabelProps()}>
+            Favorite books:
+          </label>
+          <div className="relative shadow-sm bg-white dark:bg-zinc-900 p-1.5 pr-8 focus-within:ring-2 focus-within:ring-blue-700 dark:focus-within:ring-blue-400">
+            <div
+              {...getTagGroupProps({'aria-label': 'Selected books'})}
+              className="relative z-10 inline pointer-events-none"
             >
-              {item.title}
-              <button
-                type="button"
-                className="p-1 cursor-pointer border-0 bg-transparent"
-                {...getTagRemoveProps({index, 'aria-label': 'remove'})}
-              >
-                &#10005;
-              </button>
+              {items.map((item, index) => (
+                <span
+                  className="border border-gray-500 bg-gray-200 text-gray-900 inline-block align-middle px-1.5 my-0.5 mr-2 rounded-[10px] cursor-default pointer-events-auto focus:!outline focus:!outline-2 focus:outline-offset-2 focus:!outline-blue-700 dark:focus:!outline-blue-400"
+                  key={item.id}
+                  {...getTagProps({index, 'aria-label': item.title})}
+                >
+                  <span {...getTagCellProps()}>
+                    {item.title}
+                    <button
+                      type="button"
+                      className="px-1 py-0 cursor-pointer border-0 bg-transparent"
+                      {...getTagRemoveProps({index, 'aria-label': 'remove'})}
+                    >
+                      &#10005;
+                    </button>
+                  </span>
+                </span>
+              ))}
+            </div>
+            <span
+              id={placeholderId}
+              className="inline-block align-middle my-0.5 py-px text-zinc-600 dark:text-zinc-300 pointer-events-none"
+            >
+              Choose books
             </span>
-          ))}
-        </div>
-        <div className="w-72 flex flex-col gap-1">
-          <label {...getLabelProps()}>Choose your favorite book:</label>
-          <button
-            type="button"
-            className="p-2 bg-white dark:bg-zinc-900 flex justify-between cursor-pointer"
-            {...getToggleButtonProps()}
-          >
-            <span>Select a book</span>
-            <span className="px-2">{isOpen ? <>&#8593;</> : <>&#8595;</>}</span>
-          </button>
+            <button
+              type="button"
+              className="absolute inset-0 w-full h-full flex items-center justify-end px-2 border-0 bg-transparent outline-none cursor-pointer"
+              {...getToggleButtonProps({'aria-describedby': placeholderId})}
+            >
+              <span aria-hidden="true">
+                {isOpen ? <>&#8593;</> : <>&#8595;</>}
+              </span>
+            </button>
+          </div>
         </div>
         <ul
-          className="absolute w-72 bg-white dark:bg-zinc-900 shadow-md max-h-80 overflow-scroll p-0 z-10"
+          className="absolute w-inherit bg-white dark:bg-zinc-900 shadow-md max-h-80 overflow-scroll p-0 z-10"
           hidden={!isOpen}
           {...getMenuProps()}
         >
@@ -1036,9 +1124,7 @@ Hover over the toggle to open the menu with `openMenu()`. Moving the pointer
 outside the select calls `closeMenu()`. Choose a book, then use the clear button
 to remove the selection with `selectItem(null)`.
 
-[CodeSandbox for action props example][code-sandbox-action-props].
-
-```jsx live
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Faction-props.js&moduleview=1"
 function SelectExample() {
   const books = [
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
@@ -1084,7 +1170,7 @@ function SelectExample() {
         }}
       >
         <div className="w-72 flex flex-col gap-1">
-          <label {...getLabelProps()}>Choose your favorite book:</label>
+          <label {...getLabelProps()}>Favorite book:</label>
           <div className="flex justify-between">
             <button
               type="button"
@@ -1095,10 +1181,8 @@ function SelectExample() {
                 },
               })}
             >
-              <span>
-                {selectedItem ? selectedItem.title : 'Best book ever'}
-              </span>
-              <span className="px-2">
+              <span>{selectedItem ? selectedItem.title : 'Choose a book'}</span>
+              <span aria-hidden="true" className="px-2">
                 {isOpen ? <>&#8593;</> : <>&#8595;</>}
               </span>
             </button>
@@ -1154,9 +1238,7 @@ so `aria-activedescendant` still identifies it when you scroll past it.
 Downshift handles keyboard scrolling. Each option exposes its position and the
 size of the list to assistive technology.
 
-[CodeSandbox for virtualized list example][code-sandbox-react-virtual].
-
-```jsx live
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Freact-virtual.js&moduleview=1"
 function SelectExample() {
   const books = Array.from({length: 1000}, (_, index) => ({
     author: `Author ${index + 1}`,
@@ -1205,14 +1287,16 @@ function SelectExample() {
     return (
       <div>
         <div className="w-72 flex flex-col gap-1">
-          <label {...getLabelProps()}>Choose your favorite book:</label>
+          <label {...getLabelProps()}>Favorite book:</label>
           <button
             type="button"
             className="p-2 bg-white dark:bg-zinc-900 flex justify-between cursor-pointer"
             {...getToggleButtonProps()}
           >
-            <span>{selectedItem ? selectedItem.title : 'Best book ever'}</span>
-            <span className="px-2">{isOpen ? <>&#8593;</> : <>&#8595;</>}</span>
+            <span>{selectedItem ? selectedItem.title : 'Choose a book'}</span>
+            <span aria-hidden="true" className="px-2">
+              {isOpen ? <>&#8593;</> : <>&#8595;</>}
+            </span>
           </button>
         </div>
         <ul
@@ -1292,28 +1376,6 @@ catalog][examples-code-sandbox] for more recipes.
   https://www.w3.org/WAI/ARIA/apg/example-index/combobox/combobox-select-only.html
 [use-select-github]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect
-[code-sandbox-disabled-options]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Fdisabled-options.js&moduleview=1
-[code-sandbox-outside-dismissal]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Foutside-dismissal.js&moduleview=1
-[code-sandbox-basic-usage]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Fbasic-usage.js&moduleview=1
-[code-sandbox-material-ui-usage]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Fmaterial-ui%2Findex.js&moduleview=1
-[code-sandbox-controlling-state]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Fcontrolling-state.js&moduleview=1
-[code-sandbox-state-reducer]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Fstate-reducer.js&moduleview=1
-[code-sandbox-custom-window]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Fiframe.js&moduleview=1
-[code-sandbox-basic-multiple-selection]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Fbasic-multiple-selection.js&moduleview=1
-[code-sandbox-action-props]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Faction-props.js&moduleview=1
-[code-sandbox-react-virtual]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Freact-virtual.js&moduleview=1
-[code-sandbox-select-tag-group]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Ftag-group-multiple-selection.js&moduleview=1
 [examples-code-sandbox]:
   https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Findex.js&moduleview=1
 [react-virtual-github]: https://github.com/tannerlinsley/react-virtual

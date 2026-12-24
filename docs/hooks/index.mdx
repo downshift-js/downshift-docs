@@ -18,8 +18,8 @@ To display selected items as removable tags, use [useTagGroup](/use-tag-group)
 with [useCombobox](/use-combobox#multiple-selection-with-tag-group) or
 [useSelect](/use-select#multiple-selection-with-tag-group).
 
-For projects that use the deprecated `useMultipleSelection` hook, see the
-[useMultipleSelection reference](/use-multiple-selection).
+`useMultipleSelection` was removed in v10. To migrate from it, see
+[Migrating from useMultipleSelection](/use-tag-group#migrating-from-usemultipleselection).
 
 ## Migration Guides
 
@@ -38,3 +38,9 @@ types. Check out the migration pages for
 [v8](https://github.com/downshift-js/downshift/blob/master/src/hooks/MIGRATION_V8.md)
 and
 [v9](https://github.com/downshift-js/downshift/blob/master/src/hooks/MIGRATION_V9.md).
+
+### v10
+
+Version 10 removes _useMultipleSelection_ in favour of _useTagGroup_, and
+changes the markup of _useTagGroup_. Check out the
+[migration page](https://github.com/downshift-js/downshift/blob/master/src/hooks/MIGRATION_V10.md).

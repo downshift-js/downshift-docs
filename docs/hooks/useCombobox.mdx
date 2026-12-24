@@ -63,9 +63,7 @@ Enter to put it in the input.
 When each item is a book, use `itemToString` to display its title in the input.
 The example below searches both the title and the author.
 
-[Open the book example in CodeSandbox][code-sandbox-basic-usage].
-
-```jsx live
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fbasic-usage.js&moduleview=1"
 function ComboBoxExample() {
   const books = [
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
@@ -117,11 +115,11 @@ function ComboBoxExample() {
       <div>
         <div className="w-72 flex flex-col gap-1">
           <label className="w-fit" {...getLabelProps()}>
-            Choose your favorite book:
+            Favorite book:
           </label>
           <div className="flex shadow-sm bg-white dark:bg-zinc-900 gap-0.5">
             <input
-              placeholder="Best book ever"
+              placeholder="Choose a book"
               className="w-full p-1.5"
               {...getInputProps()}
             />
@@ -131,7 +129,9 @@ function ComboBoxExample() {
               type="button"
               {...getToggleButtonProps()}
             >
-              {isOpen ? <>&#8593;</> : <>&#8595;</>}
+              <span aria-hidden="true">
+                {isOpen ? <>&#8593;</> : <>&#8595;</>}
+              </span>
             </button>
           </div>
         </div>
@@ -193,8 +193,8 @@ return values.
 
 Type `p`, then quickly type `r`. The simulated search for `pr` finishes first
 and shows _Pride and Prejudice_. When the slower search for `p` finishes, its
-results go into a `Map` under `p`. Press Backspace to see both _Piranesi_ and
-_Pride and Prejudice_ immediately. Try `xyz` to see the empty state.
+results go into a `Map` under `p`. Press Backspace to see them immediately. Try
+`xyz` to see the empty state.
 
 The menu reads only the entry for the current query. Trimming and lowercasing
 the input lets `P` and `p` reuse the same search, even while it is in flight.
@@ -203,19 +203,39 @@ Each search returns fresh book objects. `itemToKey` gives Downshift a stable ID
 for comparing books across responses, and `itemToString` supplies the title to
 display after selection.
 
-[Open the async search example in CodeSandbox][code-sandbox-async-search].
+```jsx live noInline codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fasync-search.js&moduleview=1"
+const books = [
+  {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
+  {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
+  {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
+  {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
+  {id: 'book-5', author: 'George Orwell', title: '1984'},
+  {id: 'book-6', author: 'Jane Austen', title: 'Pride and Prejudice'},
+  {id: 'book-7', author: 'Marcus Aurelius', title: 'Meditations'},
+  {
+    id: 'book-8',
+    author: 'Fyodor Dostoevsky',
+    title: 'The Brothers Karamazov',
+  },
+  {id: 'book-9', author: 'Lev Tolstoy', title: 'Anna Karenina'},
+  {id: 'book-10', author: 'Fyodor Dostoevsky', title: 'Crime and Punishment'},
+]
 
-```jsx live noInline
+function filterBooks(inputValue) {
+  const query = inputValue.toLowerCase()
+  return books.filter(
+    book =>
+      book.title.toLowerCase().includes(query) ||
+      book.author.toLowerCase().includes(query),
+  )
+}
+
 function searchBooks(query) {
-  const books = [
-    {id: 1, title: 'Piranesi'},
-    {id: 2, title: 'Pride and Prejudice'},
-    {id: 3, title: 'Middlemarch'},
-  ]
   const delay = query.length === 1 ? 1200 : 250
   return new Promise(resolve => {
     setTimeout(() => {
-      resolve(books.filter(book => book.title.toLowerCase().includes(query)))
+      // Copy the books, as a real request returns new objects each time.
+      resolve(filterBooks(query).map(book => ({...book})))
     }, delay)
   })
 }
@@ -225,7 +245,7 @@ function AsyncBookSearch() {
   const [booksByQuery, setBooksByQuery] = React.useState(() => new Map())
   const pendingQueries = React.useRef(new Set())
   const query = inputValue.trim().toLowerCase()
-  const loading = query !== '' && !booksByQuery.has(query)
+  const loading = !booksByQuery.has(query)
   const items = booksByQuery.get(query) || []
 
   React.useEffect(() => {
@@ -247,7 +267,9 @@ function AsyncBookSearch() {
 
   const {
     isOpen,
+    selectedItem,
     highlightedIndex,
+    getToggleButtonProps,
     getLabelProps,
     getInputProps,
     getMenuProps,
@@ -262,21 +284,55 @@ function AsyncBookSearch() {
 
   return (
     <div>
-      <label {...getLabelProps()}>Search for a book</label>
-      <input className="block border rounded p-1" {...getInputProps()} />
+      <div className="w-72 flex flex-col gap-1">
+        <label className="w-fit" {...getLabelProps()}>
+          Favorite book:
+        </label>
+        <div className="flex shadow-sm bg-white dark:bg-zinc-900 gap-0.5">
+          <input
+            placeholder="Choose a book"
+            className="w-full p-1.5"
+            {...getInputProps()}
+          />
+          <button
+            aria-label="toggle menu"
+            className="px-2"
+            type="button"
+            {...getToggleButtonProps()}
+          >
+            <span aria-hidden="true">
+              {isOpen ? <>&#8593;</> : <>&#8595;</>}
+            </span>
+          </button>
+        </div>
+      </div>
       <p role="status">
         {isOpen && loading && 'Searching…'}
-        {isOpen && query && !loading && items.length === 0 && 'No books found.'}
+        {isOpen && !loading && items.length === 0 && 'No books found.'}
       </p>
-      <ul {...getMenuProps()} hidden={!isOpen}>
+      <ul
+        className="absolute w-72 bg-white dark:bg-zinc-900 shadow-md max-h-80 overflow-scroll p-0 z-10"
+        hidden={!isOpen}
+        {...getMenuProps()}
+      >
         {isOpen &&
-          items.map((book, index) => (
+          items.map((item, index) => (
             <li
-              key={book.id}
-              className={highlightedIndex === index ? 'underline' : ''}
-              {...getItemProps({item: book, index})}
+              className={cx(
+                highlightedIndex === index &&
+                  'bg-blue-300 !text-black dark:bg-sky-700 dark:!text-white',
+                selectedItem &&
+                  selectedItem.id === item.id &&
+                  'font-bold !text-black dark:!text-white',
+                'py-2 px-3 shadow-sm flex flex-col text-zinc-900 dark:text-zinc-100',
+              )}
+              key={item.id}
+              {...getItemProps({item, index})}
             >
-              {book.title}
+              <span>{item.title}</span>
+              <span className="text-sm text-zinc-600 dark:text-zinc-300">
+                {item.author}
+              </span>
             </li>
           ))}
       </ul>
@@ -313,11 +369,9 @@ the title for a book and an empty string for `null`. In v9, custom live region
 messages are opt-in. To announce a custom selection message, pass
 `getA11yStatusMessage` to `useCombobox`.
 
-[CodeSandbox for MaterialUI usage example][code-sandbox-material-ui-usage].
-
 <MaterialUITheme>
 
-```jsx live
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fmaterial-ui%2Findex.js&moduleview=1"
 function ComboBoxExample() {
   const books = [
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
@@ -369,11 +423,11 @@ function ComboBoxExample() {
       <Box>
         <Box className="w-72 flex flex-col gap-1">
           <FormLabel className="w-fit" {...getLabelProps()}>
-            Choose your favorite book:
+            Favorite book:
           </FormLabel>
           <Box className="flex shadow-sm bg-white dark:bg-zinc-900 gap-0.5">
             <Input
-              placeholder="Best book ever"
+              placeholder="Choose a book"
               color="secondary"
               className="w-full p-1.5"
               inputProps={getInputProps()}
@@ -450,9 +504,7 @@ Both comboboxes share the same `selectedItem`. Choose a book in either one to
 see its title in both inputs. Open the other picker to choose another book, or
 type to filter its options.
 
-[CodeSandbox for controlling state example][code-sandbox-controlling-state].
-
-```jsx live
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fcontrolling-state.js&moduleview=1"
 function ComboBoxExample() {
   const books = [
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
@@ -512,7 +564,7 @@ function ComboBoxExample() {
           </label>
           <div className="flex shadow-sm bg-white dark:bg-zinc-900 gap-0.5">
             <input
-              placeholder="Best book ever"
+              placeholder="Choose a book"
               className="w-full p-1.5"
               {...getInputProps()}
             />
@@ -522,7 +574,9 @@ function ComboBoxExample() {
               type="button"
               {...getToggleButtonProps()}
             >
-              {isOpen ? <>&#8593;</> : <>&#8595;</>}
+              <span aria-hidden="true">
+                {isOpen ? <>&#8593;</> : <>&#8595;</>}
+              </span>
             </button>
           </div>
         </div>
@@ -590,59 +644,112 @@ On Escape, Downshift already closes the open menu and clears the highlight. The
 `stateReducer` keeps those `changes` and restores `inputValue` from
 `state.selectedItem`. If you haven't selected a book yet, it clears the input.
 
-[Open the state reducer example in CodeSandbox][code-sandbox-state-reducer].
+```jsx live noInline codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fstate-reducer.js&moduleview=1"
+const books = [
+  {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
+  {id: 'book-2', author: 'Lev Tolstoy', title: 'War and Peace'},
+  {id: 'book-3', author: 'Fyodor Dostoevsky', title: 'The Idiot'},
+  {id: 'book-4', author: 'Oscar Wilde', title: 'The Picture of Dorian Gray'},
+  {id: 'book-5', author: 'George Orwell', title: '1984'},
+  {id: 'book-6', author: 'Jane Austen', title: 'Pride and Prejudice'},
+  {id: 'book-7', author: 'Marcus Aurelius', title: 'Meditations'},
+  {
+    id: 'book-8',
+    author: 'Fyodor Dostoevsky',
+    title: 'The Brothers Karamazov',
+  },
+  {id: 'book-9', author: 'Lev Tolstoy', title: 'Anna Karenina'},
+  {id: 'book-10', author: 'Fyodor Dostoevsky', title: 'Crime and Punishment'},
+]
 
-```jsx live noInline
-const books = ['To Kill a Mockingbird', 'War and Peace', 'The Idiot']
+function filterBooks(inputValue) {
+  const query = inputValue.toLowerCase()
+  return books.filter(
+    book =>
+      book.title.toLowerCase().includes(query) ||
+      book.author.toLowerCase().includes(query),
+  )
+}
 
 function BookCombobox() {
   const [items, setItems] = React.useState(books)
   const {
     isOpen,
+    selectedItem,
     highlightedIndex,
+    getToggleButtonProps,
     getLabelProps,
     getInputProps,
     getMenuProps,
     getItemProps,
   } = useCombobox({
     items,
+    itemToString(item) {
+      return item ? item.title : ''
+    },
     stateReducer(state, {type, changes}) {
       if (
         state.isOpen &&
         type === useCombobox.stateChangeTypes.InputKeyDownEscape
       ) {
-        return {...changes, inputValue: state.selectedItem || ''}
+        return {
+          ...changes,
+          inputValue: state.selectedItem ? state.selectedItem.title : '',
+        }
       }
       return changes
     },
     onInputValueChange({inputValue}) {
-      const query = inputValue.toLowerCase()
-      setItems(books.filter(book => book.toLowerCase().includes(query)))
+      setItems(filterBooks(inputValue))
     },
   })
 
   return (
-    <div className="w-72">
-      <label className="block" {...getLabelProps()}>
-        Search books
-      </label>
-      <input
-        className="w-full border rounded p-1 text-left"
-        {...getInputProps()}
-      />
+    <div>
+      <div className="w-72 flex flex-col gap-1">
+        <label className="w-fit" {...getLabelProps()}>
+          Favorite book:
+        </label>
+        <div className="flex shadow-sm bg-white dark:bg-zinc-900 gap-0.5">
+          <input
+            placeholder="Choose a book"
+            className="w-full p-1.5"
+            {...getInputProps()}
+          />
+          <button
+            aria-label="toggle menu"
+            className="px-2"
+            type="button"
+            {...getToggleButtonProps()}
+          >
+            <span aria-hidden="true">
+              {isOpen ? <>&#8593;</> : <>&#8595;</>}
+            </span>
+          </button>
+        </div>
+      </div>
       <ul
-        className="absolute w-72 bg-white dark:bg-zinc-900 shadow-md p-0 z-10"
-        {...getMenuProps()}
+        className="absolute w-72 bg-white dark:bg-zinc-900 shadow-md max-h-80 overflow-scroll p-0 z-10"
         hidden={!isOpen}
+        {...getMenuProps()}
       >
         {isOpen &&
           items.map((item, index) => (
             <li
-              key={item}
-              className={highlightedIndex === index ? 'underline' : ''}
+              className={cx(
+                highlightedIndex === index &&
+                  'bg-blue-300 !text-black dark:bg-sky-700 dark:!text-white',
+                selectedItem === item &&
+                  'font-bold !text-black dark:!text-white',
+                'py-2 px-3 shadow-sm flex flex-col text-zinc-900 dark:text-zinc-100',
+              )}
+              key={item.id}
               {...getItemProps({item, index})}
             >
-              {item}
+              <span>{item.title}</span>
+              <span className="text-sm text-zinc-600 dark:text-zinc-300">
+                {item.author}
+              </span>
             </li>
           ))}
       </ul>
@@ -687,11 +794,10 @@ _window_ for DOM related logic and working with the wrong object will make the
 hook behave unexpectedly. For example, when using **react-frame-component** to
 produce an _iframe_ container, we should pass its _window_ object to the hook as
 shown below. The playground’s `FrameStyles` component loads the docs stylesheet
-into the iframe and applies the current color theme.
+into the iframe, applies the current color theme and sizes the iframe, so that
+the open menu shows over the code.
 
-[CodeSandbox for custom window example][code-sandbox-custom-window].
-
-```jsx live
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fiframe.js&moduleview=1"
 function ComboBoxExample() {
   const books = [
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
@@ -744,11 +850,11 @@ function ComboBoxExample() {
       <div>
         <div className="w-72 flex flex-col gap-1">
           <label className="w-fit" {...getLabelProps()}>
-            Choose your favorite book:
+            Favorite book:
           </label>
           <div className="flex shadow-sm bg-white dark:bg-zinc-900 gap-0.5">
             <input
-              placeholder="Best book ever"
+              placeholder="Choose a book"
               className="w-full p-1.5"
               {...getInputProps()}
             />
@@ -758,7 +864,9 @@ function ComboBoxExample() {
               type="button"
               {...getToggleButtonProps()}
             >
-              {isOpen ? <>&#8593;</> : <>&#8595;</>}
+              <span aria-hidden="true">
+                {isOpen ? <>&#8593;</> : <>&#8595;</>}
+              </span>
             </button>
           </div>
         </div>
@@ -792,7 +900,7 @@ function ComboBoxExample() {
   }
 
   return (
-    <Frame title="Book combobox" className="h-60 w-full">
+    <Frame title="Book combobox">
       <FrameStyles />
       <ComboBox />
     </Frame>
@@ -814,10 +922,7 @@ The listbox has `aria-multiselectable="true"`, and each option exposes its
 selection state through `aria-selected`. A decorative checkmark shows which
 books are selected.
 
-[CodeSandbox for basic multiple selection
-example][code-sandbox-basic-multiple-selection].
-
-```jsx live
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fbasic-multiple-selection.js&moduleview=1"
 function ComboBoxExample() {
   const books = [
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
@@ -892,14 +997,14 @@ function ComboBoxExample() {
     })
 
     const inputPlaceholder = selectedItems.length
-      ? `${selectedItems.length} books selected.`
-      : 'Best books ever.'
+      ? `${selectedItems.length} books selected`
+      : 'Choose books'
 
     return (
       <div>
         <div className="w-72 flex flex-col gap-1">
           <label className="w-fit" {...getLabelProps()}>
-            Choose your favorite books:
+            Favorite books:
           </label>
           <div className="flex shadow-sm bg-white dark:bg-zinc-900 gap-0.5">
             <input
@@ -913,7 +1018,9 @@ function ComboBoxExample() {
               type="button"
               {...getToggleButtonProps()}
             >
-              {isOpen ? <>&#8593;</> : <>&#8595;</>}
+              <span aria-hidden="true">
+                {isOpen ? <>&#8593;</> : <>&#8595;</>}
+              </span>
             </button>
           </div>
         </div>
@@ -973,11 +1080,16 @@ In the example below, we use:
   selected items.
 - **stateReducer** to keep the next available book highlighted after selection.
   Moving focus to a tag closes the menu and preserves the selection.
+- the toggle button as the box around the tags and the input. It covers the
+  whole box, under the tags and the input, so a click anywhere in the box that
+  is not on a tag or the input toggles the menu. Its mousedown is prevented to
+  keep the focus in the input, where the hook moves it when the menu opens.
+- inline tags and an inline input with a minimum width, so that the input
+  follows the last tag while it fits on the line.
+- a **focus-within** style on the box, to show it as active while the input or a
+  tag has focus.
 
-[CodeSandbox for combobox with tag group
-example][code-sandbox-combobox-tag-group].
-
-```jsx live
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Ftag-group-multiple-selection.js&moduleview=1"
 function ComboBoxExample() {
   const books = [
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
@@ -1004,10 +1116,10 @@ function ComboBoxExample() {
     const {
       addItem,
       getTagProps,
+      getTagCellProps,
       getTagRemoveProps,
       getTagGroupProps,
       items,
-      activeIndex,
     } = useTagGroup({initialItems})
     const query = inputValue.toLowerCase()
     const itemsToAdd = books.filter(
@@ -1061,52 +1173,60 @@ function ComboBoxExample() {
     })
 
     return (
-      <div>
-        <div
-          {...getTagGroupProps({'aria-label': 'Selected books'})}
-          className="inline-flex gap-2 items-center flex-wrap p-1.5"
-        >
-          {items.map((item, index) => (
-            <span
-              className={`${
-                index === activeIndex ? 'italic' : ''
-              } border border-green-800 bg-green-600 px-1.5 mx-0.5 rounded-[10px] cursor-default hover:opacity-50 focus:bg-red-600 focus:border-red-800`}
-              key={item.id}
-              {...getTagProps({index, 'aria-label': item.title})}
-            >
-              {item.title}
-              <button
-                type="button"
-                className="p-1 cursor-pointer border-0 bg-transparent"
-                {...getTagRemoveProps({index, 'aria-label': 'remove'})}
-              >
-                &#10005;
-              </button>
-            </span>
-          ))}
-        </div>
-        <div className="w-72 flex flex-col gap-1">
+      <div className="w-[592px]">
+        <div className="flex flex-col gap-1">
           <label className="w-fit" {...getLabelProps()}>
-            Choose your favorite book:
+            Favorite books:
           </label>
-          <div className="flex shadow-sm bg-white dark:bg-zinc-900 gap-0.5">
+          <div className="relative shadow-sm bg-white dark:bg-zinc-900 p-1.5 pr-8 focus-within:ring-2 focus-within:ring-blue-700 dark:focus-within:ring-blue-400">
+            <div
+              {...getTagGroupProps({'aria-label': 'Selected books'})}
+              className="relative z-10 inline pointer-events-none"
+            >
+              {items.map((item, index) => (
+                <span
+                  className="border border-gray-500 bg-gray-200 text-gray-900 inline-block align-middle px-1.5 my-0.5 mr-2 rounded-[10px] cursor-default pointer-events-auto focus:!outline focus:!outline-2 focus:outline-offset-2 focus:!outline-blue-700 dark:focus:!outline-blue-400"
+                  key={item.id}
+                  {...getTagProps({index, 'aria-label': item.title})}
+                >
+                  <span {...getTagCellProps()}>
+                    {item.title}
+                    <button
+                      type="button"
+                      className="px-1 py-0 cursor-pointer border-0 bg-transparent"
+                      {...getTagRemoveProps({index, 'aria-label': 'remove'})}
+                    >
+                      &#10005;
+                    </button>
+                  </span>
+                </span>
+              ))}
+            </div>
             <input
-              placeholder="Best book ever"
-              className="w-full p-1.5"
+              placeholder="Choose books"
+              className="relative z-10 inline-block align-middle w-48 my-0.5 py-px bg-transparent outline-none"
               {...getInputProps()}
             />
             <button
               aria-label="toggle menu"
-              className="px-2"
+              className="absolute inset-0 w-full h-full flex items-center justify-end px-2 border-0 bg-transparent outline-none cursor-pointer"
               type="button"
-              {...getToggleButtonProps()}
+              {...getToggleButtonProps({
+                // Keep the focus in the input, or wherever it is: the menu
+                // moves it to the input when it opens.
+                onMouseDown: event => {
+                  event.preventDefault()
+                },
+              })}
             >
-              {isOpen ? <>&#8593;</> : <>&#8595;</>}
+              <span aria-hidden="true">
+                {isOpen ? <>&#8593;</> : <>&#8595;</>}
+              </span>
             </button>
           </div>
         </div>
         <ul
-          className="absolute w-72 bg-white dark:bg-zinc-900 shadow-md max-h-80 overflow-scroll p-0 z-10"
+          className="absolute w-inherit bg-white dark:bg-zinc-900 shadow-md max-h-80 overflow-scroll p-0 z-10"
           hidden={!isOpen}
           {...getMenuProps()}
         >
@@ -1141,9 +1261,7 @@ function ComboBoxExample() {
 Choose a book, then use the clear button. Its click handler calls
 `selectItem(null)` to clear both the selection and the text in the input.
 
-[CodeSandbox for action props example][code-sandbox-action-props].
-
-```jsx live
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Faction-props.js&moduleview=1"
 function ComboBoxExample() {
   const books = [
     {id: 'book-1', author: 'Harper Lee', title: 'To Kill a Mockingbird'},
@@ -1195,11 +1313,11 @@ function ComboBoxExample() {
       <div>
         <div className="w-72 flex flex-col gap-1">
           <label className="w-fit" {...getLabelProps()}>
-            Choose your favorite book:
+            Favorite book:
           </label>
           <div className="flex shadow-sm bg-white dark:bg-zinc-900 gap-0.5">
             <input
-              placeholder="Best book ever"
+              placeholder="Choose a book"
               className="w-full p-1.5"
               {...getInputProps()}
             />
@@ -1217,7 +1335,9 @@ function ComboBoxExample() {
               type="button"
               {...getToggleButtonProps()}
             >
-              {isOpen ? <>&#8593;</> : <>&#8595;</>}
+              <span aria-hidden="true">
+                {isOpen ? <>&#8593;</> : <>&#8595;</>}
+              </span>
             </button>
           </div>
         </div>
@@ -1262,9 +1382,7 @@ so `aria-activedescendant` still identifies it when you scroll past it.
 Downshift handles keyboard scrolling. Each option exposes its position and the
 size of the list to assistive technology.
 
-[CodeSandbox for virtualized list example][code-sandbox-react-virtual].
-
-```jsx live
+```jsx live codesandbox="https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Freact-virtual.js&moduleview=1"
 function ComboBoxExample() {
   const books = Array.from({length: 1000}, (_, index) => ({
     author: `Author ${index + 1}`,
@@ -1327,11 +1445,11 @@ function ComboBoxExample() {
       <div>
         <div className="w-72 flex flex-col gap-1">
           <label className="w-fit" {...getLabelProps()}>
-            Choose your favorite book:
+            Favorite book:
           </label>
           <div className="flex shadow-sm bg-white dark:bg-zinc-900 gap-0.5">
             <input
-              placeholder="Best book ever"
+              placeholder="Choose a book"
               className="w-full p-1.5"
               {...getInputProps()}
             />
@@ -1341,7 +1459,9 @@ function ComboBoxExample() {
               type="button"
               {...getToggleButtonProps()}
             >
-              {isOpen ? <>&#8593;</> : <>&#8595;</>}
+              <span aria-hidden="true">
+                {isOpen ? <>&#8593;</> : <>&#8595;</>}
+              </span>
             </button>
           </div>
         </div>
@@ -1419,28 +1539,8 @@ catalog][examples-code-sandbox] for more recipes.
 [combobox-aria]: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/
 [use-combobox-github]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox
-[code-sandbox-async-search]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fasync-search.js&moduleview=1
-[code-sandbox-basic-usage]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fbasic-usage.js&moduleview=1
-[code-sandbox-material-ui-usage]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fmaterial-ui%2Findex.js&moduleview=1
-[code-sandbox-controlling-state]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fcontrolling-state.js&moduleview=1
-[code-sandbox-state-reducer]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fstate-reducer.js&moduleview=1
-[code-sandbox-custom-window]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fiframe.js&moduleview=1
-[code-sandbox-basic-multiple-selection]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fbasic-multiple-selection.js&moduleview=1
-[code-sandbox-action-props]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Faction-props.js&moduleview=1
-[code-sandbox-react-virtual]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Freact-virtual.js&moduleview=1
 [examples-code-sandbox]:
   https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Findex.js&moduleview=1
-[code-sandbox-combobox-tag-group]:
-  https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Ftag-group-multiple-selection.js&moduleview=1
 [react-virtual-github]: https://github.com/tannerlinsley/react-virtual
 [migration-guide-v7]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V7.md#usecombobox

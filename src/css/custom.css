@@ -53,3 +53,9 @@
     @apply list-disc pl-8;
   }
 }
+
+/* Pages that keep an old URL working, such as removed hooks, stay out of the
+   sidebar. */
+.sidebar-hidden {
+  display: none;
+}
