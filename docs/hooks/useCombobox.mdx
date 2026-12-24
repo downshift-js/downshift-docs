@@ -1341,14 +1341,16 @@ function ComboBoxExample() {
 }
 ```
 
-## Virtualizing items with react-virtual
+<span id="virtualizing-items-with-react-virtual" />
 
-This example uses [react-virtual][react-virtual-github] to render a window of a
-1,000-book list. Import `useVirtual` and `defaultRangeExtractor` from
-`react-virtual`. The example adds the highlighted option to the rendered range
-so `aria-activedescendant` still identifies it when you scroll past it.
-Downshift handles keyboard scrolling. Each option exposes its position and the
-size of the list to assistive technology.
+## Virtualizing items with TanStack Virtual
+
+This example uses [TanStack Virtual][tanstack-virtual] to render a window of a
+1,000-book list. Import `useVirtualizer` and `defaultRangeExtractor` from
+`@tanstack/react-virtual`. The example adds the highlighted option to the
+rendered range so `aria-activedescendant` still identifies it when you scroll
+past it. Downshift handles keyboard scrolling. Each option exposes its position
+and the size of the list to assistive technology.
 
 [CodeSandbox for virtualized list example][code-sandbox-react-virtual].
 
@@ -1393,16 +1395,16 @@ function ComboBoxExample() {
         return item ? item.title : ''
       },
     })
-    const rowVirtualizer = useVirtual({
-      size: items.length,
-      parentRef: listRef,
+    const rowVirtualizer = useVirtualizer({
+      count: items.length,
+      getScrollElement: () => listRef.current,
       estimateSize,
       overscan: 2,
       rangeExtractor(range) {
         const indexes = defaultRangeExtractor(range)
         if (
           highlightedIndex >= 0 &&
-          highlightedIndex < range.size &&
+          highlightedIndex < range.count &&
           !indexes.includes(highlightedIndex)
         ) {
           return [...indexes, highlightedIndex].sort((a, b) => a - b)
@@ -1415,11 +1417,11 @@ function ComboBoxExample() {
       <div>
         <div className="w-72 flex flex-col gap-1">
           <label className="w-fit" {...getLabelProps()}>
-            Choose your favorite book:
+            Favorite book:
           </label>
           <div className="flex shadow-sm bg-white dark:bg-zinc-900 gap-0.5">
             <input
-              placeholder="Best book ever"
+              placeholder="Choose a book"
               className="w-full p-1.5"
               {...getInputProps()}
             />
@@ -1429,7 +1431,9 @@ function ComboBoxExample() {
               type="button"
               {...getToggleButtonProps()}
             >
-              {isOpen ? <>&#8593;</> : <>&#8595;</>}
+              <span aria-hidden="true">
+                {isOpen ? <>&#8593;</> : <>&#8595;</>}
+              </span>
             </button>
           </div>
         </div>
@@ -1442,9 +1446,9 @@ function ComboBoxExample() {
             <>
               <li
                 aria-hidden="true"
-                style={{height: rowVirtualizer.totalSize}}
+                style={{height: rowVirtualizer.getTotalSize()}}
               />
-              {rowVirtualizer.virtualItems.map(virtualRow => (
+              {rowVirtualizer.getVirtualItems().map(virtualRow => (
                 <li
                   className={cx(
                     highlightedIndex === virtualRow.index &&
@@ -1533,7 +1537,7 @@ catalog][examples-code-sandbox] for more recipes.
   https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Findex.js&moduleview=1
 [code-sandbox-combobox-tag-group]:
   https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Ftag-group-multiple-selection.js&moduleview=1
-[react-virtual-github]: https://github.com/tannerlinsley/react-virtual
+[tanstack-virtual]: https://tanstack.com/virtual
 [migration-guide-v7]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V7.md#usecombobox
 [migration-guide-v8]:
