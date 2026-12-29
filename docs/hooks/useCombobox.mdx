@@ -24,9 +24,17 @@ export default function FruitCombobox() {
   const [items, setItems] = React.useState(fruits)
   const combobox = useCombobox({
     items,
-    onInputValueChange({inputValue}) {
-      const query = inputValue.toLowerCase()
-      setItems(fruits.filter(fruit => fruit.toLowerCase().startsWith(query)))
+    onInputValueChange({inputValue, type}) {
+      // The value also changes on selection, so filter only when the user types.
+      if (type === useCombobox.stateChangeTypes.InputChange) {
+        const query = inputValue.toLowerCase()
+        setItems(fruits.filter(fruit => fruit.toLowerCase().startsWith(query)))
+      }
+    },
+    onIsOpenChange({isOpen}) {
+      if (!isOpen) {
+        setItems(fruits)
+      }
     },
   })
 
@@ -54,14 +62,16 @@ export default function FruitCombobox() {
 ```
 
 Type `ap` to see Apple and Apricot. Press Arrow Down to highlight a fruit and
-Enter to put it in the input.
+Enter to put it in the input. Open the menu again to see every fruit: the list
+is filtered only while you type, and closing the menu restores it.
 
 <span id="basic-usage" />
 
 ## Using object items
 
 When each item is a book, use `itemToString` to display its title in the input.
-The example below searches both the title and the author.
+The example below searches both the title and the author. After you choose a
+book, open the menu again to see all the books, with your choice highlighted.
 
 [Open the book example in CodeSandbox][code-sandbox-basic-usage].
 
@@ -104,8 +114,16 @@ function ComboBoxExample() {
       getItemProps,
       selectedItem,
     } = useCombobox({
-      onInputValueChange({inputValue}) {
-        setItems(filterBooks(inputValue))
+      onInputValueChange({inputValue, type}) {
+        // The value also changes on selection, so filter only when the user types.
+        if (type === useCombobox.stateChangeTypes.InputChange) {
+          setItems(filterBooks(inputValue))
+        }
+      },
+      onIsOpenChange({isOpen}) {
+        if (!isOpen) {
+          setItems(books)
+        }
       },
       items,
       itemToString(item) {
@@ -357,8 +375,16 @@ function ComboBoxExample() {
       getInputProps,
     } = useCombobox({
       items,
-      onInputValueChange({inputValue}) {
-        setItems(filterBooks(inputValue))
+      onInputValueChange({inputValue, type}) {
+        // The value also changes on selection, so filter only when the user types.
+        if (type === useCombobox.stateChangeTypes.InputChange) {
+          setItems(filterBooks(inputValue))
+        }
+      },
+      onIsOpenChange({isOpen}) {
+        if (!isOpen) {
+          setItems(books)
+        }
       },
       itemToString(item) {
         return item ? item.title : ''
@@ -615,9 +641,17 @@ function BookCombobox() {
       }
       return changes
     },
-    onInputValueChange({inputValue}) {
-      const query = inputValue.toLowerCase()
-      setItems(books.filter(book => book.toLowerCase().includes(query)))
+    onInputValueChange({inputValue, type}) {
+      // The value also changes on selection, so filter only when the user types.
+      if (type === useCombobox.stateChangeTypes.InputChange) {
+        const query = inputValue.toLowerCase()
+        setItems(books.filter(book => book.toLowerCase().includes(query)))
+      }
+    },
+    onIsOpenChange({isOpen}) {
+      if (!isOpen) {
+        setItems(books)
+      }
     },
   })
 
@@ -719,9 +753,17 @@ function BookCombobox() {
     setHighlightedIndex,
   } = useCombobox({
     items,
-    onInputValueChange({inputValue}) {
-      const query = inputValue.toLowerCase()
-      setItems(books.filter(book => book.toLowerCase().includes(query)))
+    onInputValueChange({inputValue, type}) {
+      // The value also changes on selection, so filter only when the user types.
+      if (type === useCombobox.stateChangeTypes.InputChange) {
+        const query = inputValue.toLowerCase()
+        setItems(books.filter(book => book.toLowerCase().includes(query)))
+      }
+    },
+    onIsOpenChange({isOpen}) {
+      if (!isOpen) {
+        setItems(books)
+      }
     },
   })
 
@@ -819,8 +861,16 @@ function ComboBoxExample() {
       getItemProps,
       selectedItem,
     } = useCombobox({
-      onInputValueChange({inputValue}) {
-        setItems(filterBooks(inputValue))
+      onInputValueChange({inputValue, type}) {
+        // The value also changes on selection, so filter only when the user types.
+        if (type === useCombobox.stateChangeTypes.InputChange) {
+          setItems(filterBooks(inputValue))
+        }
+      },
+      onIsOpenChange({isOpen}) {
+        if (!isOpen) {
+          setItems(books)
+        }
       },
       items,
       itemToString(item) {
@@ -1271,8 +1321,16 @@ function ComboBoxExample() {
       selectedItem,
       selectItem,
     } = useCombobox({
-      onInputValueChange({inputValue}) {
-        setItems(filterBooks(inputValue))
+      onInputValueChange({inputValue, type}) {
+        // The value also changes on selection, so filter only when the user types.
+        if (type === useCombobox.stateChangeTypes.InputChange) {
+          setItems(filterBooks(inputValue))
+        }
+      },
+      onIsOpenChange({isOpen}) {
+        if (!isOpen) {
+          setItems(books)
+        }
       },
       items,
       itemToString(item) {
@@ -1388,8 +1446,16 @@ function ComboBoxExample() {
       selectedItem,
     } = useCombobox({
       items,
-      onInputValueChange({inputValue}) {
-        setItems(filterBooks(inputValue))
+      onInputValueChange({inputValue, type}) {
+        // The value also changes on selection, so filter only when the user types.
+        if (type === useCombobox.stateChangeTypes.InputChange) {
+          setItems(filterBooks(inputValue))
+        }
+      },
+      onIsOpenChange({isOpen}) {
+        if (!isOpen) {
+          setItems(books)
+        }
       },
       itemToString(item) {
         return item ? item.title : ''
