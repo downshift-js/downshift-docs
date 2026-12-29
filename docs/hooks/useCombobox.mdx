@@ -1517,6 +1517,12 @@ function ComboBoxExample() {
 }
 ```
 
+## Breaking Changes in v10
+
+`getItemProps` now returns `aria-selected="true"` for the selected item, instead
+of the highlighted one. If your styles or tests use `aria-selected` to find the
+highlighted item, check out the [v10 migration page][migration-guide-v10].
+
 ## Breaking Changes in v8 and v9
 
 _useCombobox_ has been affected by breaking changes in v8 and v9, so check out
@@ -1548,6 +1554,8 @@ catalog][examples-code-sandbox] for more recipes.
   https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V8.md
 [migration-guide-v9]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V9.md
+[migration-guide-v10]:
+  https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V10.md#usecombobox
 [code-sandbox-apollo]:
   https://codesandbox.io/p/sandbox/github/downshift-js/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fapollo-useCombobox%2Findex.js&moduleview=1
 [code-sandbox-algolia]:
